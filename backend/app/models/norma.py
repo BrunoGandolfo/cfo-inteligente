@@ -34,6 +34,11 @@ class Norma(Base):
     referencias_norma = Column(Text, nullable=True)
     url_impo = Column(String(500), nullable=True)
     json_original = Column(JSON, nullable=True)
+    # `pending` es el estado inicial antes de intentar la descarga.
+    # Estados de resultado documentados:
+    # - ok: descarga exitosa, norma persistida
+    # - not_found: IMPO devolvio 404 explicito, la norma no existe
+    # - descarga_fallida: error tecnico durante descarga; requiere reintento
     descarga_estado = Column(String(20), default="pending")
     descarga_error = Column(Text, nullable=True)
     deleted_at = Column(DateTime, nullable=True)

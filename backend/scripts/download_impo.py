@@ -23,7 +23,9 @@ import json
 import time
 import argparse
 import logging
+from dataclasses import dataclass
 from datetime import datetime, date
+from enum import Enum
 
 import requests
 
@@ -33,6 +35,23 @@ from sqlalchemy import text
 from app.core.database import SessionLocal
 from app.models.norma import Norma, NormaArticulo, NormaRelacion
 from app.services.impo_relation_parser import parse_nota_relaciones
+
+# ---------------------------------------------------------------------------
+# Resultado de descarga
+# ---------------------------------------------------------------------------
+
+class DownloadOutcome(str, Enum):
+    OK = "ok"
+    NOT_FOUND = "not_found"
+    FAILED = "descarga_fallida"
+
+
+@dataclass
+class DownloadResult:
+    outcome: DownloadOutcome
+    data: dict | None = None
+    error_detail: str | None = None
+
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -156,18 +175,46 @@ def _parse_json_response(response: requests.Response) -> dict | None:
     # Fallback: limpiar trailing commas y reintentar
     text = response.text.strip()
     text = re.sub(r',\s*([}\]])', r'\1', text)
+
+    # IMPO a veces emite caracteres de control crudos (ej: \r) dentro de strings.
+    # json.loads los rechaza, así que se remueven en el fallback tolerante.
+    text = re.sub(r'[\x00-\x08\x0b-\x1f]', '', text)
     try:
         return json.loads(text)
     except (json.JSONDecodeError, ValueError):
         return None
 
 
-def download_norma(tipo_norma: str, numero: int, anio: int) -> dict | None:
+def _es_respuesta_not_found(response: requests.Response) -> bool:
+    """
+    Detecta respuestas HTML de IMPO que equivalen a "la norma no existe".
+
+    IMPO a veces responde con una página genérica en HTML en lugar de JSON/404.
+    """
+    cuerpo = response.text.strip().casefold()
+    if not cuerpo:
+        return False
+
+    patrones = (
+        "la pagina solicitada no existe",
+        "la página solicitada no existe",
+        "recurso no encontrado",
+        "recurso solicitado no existe",
+        "error 404",
+        "not found",
+    )
+    return any(patron in cuerpo for patron in patrones)
+
+
+def download_norma(tipo_norma: str, numero: int, anio: int) -> DownloadResult:
     """
     Descarga una norma de IMPO.
 
     Returns:
-        dict con JSON de IMPO, o None si no existe / error irrecuperable.
+        DownloadResult con outcome explícito:
+        - ok: JSON válido descargado
+        - not_found: IMPO indicó que la norma no existe
+        - descarga_fallida: error técnico reintentable
     """
     url = build_url(tipo_norma, numero, anio)
     headers = {"User-Agent": USER_AGENT}
@@ -175,14 +222,20 @@ def download_norma(tipo_norma: str, numero: int, anio: int) -> dict | None:
     for intento in range(1, MAX_RETRIES + 1):
         try:
             resp = requests.get(url, timeout=REQUEST_TIMEOUT, headers=headers)
+            resp.encoding = "ISO-8859-1"
 
-            if resp.status_code == 404:
-                return None
+            if resp.status_code in (404, 410):
+                return DownloadResult(outcome=DownloadOutcome.NOT_FOUND)
 
             resp.raise_for_status()
 
             if not _es_json_valido(resp):
-                return None
+                if _es_respuesta_not_found(resp):
+                    return DownloadResult(outcome=DownloadOutcome.NOT_FOUND)
+                return DownloadResult(
+                    outcome=DownloadOutcome.FAILED,
+                    error_detail="respuesta no-json",
+                )
 
             data = _parse_json_response(resp)
             if data is None:
@@ -190,21 +243,55 @@ def download_norma(tipo_norma: str, numero: int, anio: int) -> dict | None:
                 if intento < MAX_RETRIES:
                     time.sleep(RETRY_DELAY * intento)
                     continue
-                return None
+                return DownloadResult(
+                    outcome=DownloadOutcome.FAILED,
+                    error_detail="json invalido",
+                )
 
-            return data
+            return DownloadResult(
+                outcome=DownloadOutcome.OK,
+                data=data,
+            )
 
         except requests.exceptions.HTTPError as e:
             if e.response is not None and e.response.status_code in (404, 410):
-                return None
+                return DownloadResult(outcome=DownloadOutcome.NOT_FOUND)
             log.warning("HTTP error %s (intento %d): %s", url, intento, e)
+            if intento == MAX_RETRIES:
+                status = e.response.status_code if e.response is not None else "desconocido"
+                return DownloadResult(
+                    outcome=DownloadOutcome.FAILED,
+                    error_detail=f"http {status}",
+                )
+        except requests.exceptions.Timeout as e:
+            log.warning("Timeout %s (intento %d): %s", url, intento, e)
+            if intento == MAX_RETRIES:
+                return DownloadResult(
+                    outcome=DownloadOutcome.FAILED,
+                    error_detail="timeout",
+                )
+        except requests.exceptions.ConnectionError as e:
+            log.warning("Connection error %s (intento %d): %s", url, intento, e)
+            if intento == MAX_RETRIES:
+                return DownloadResult(
+                    outcome=DownloadOutcome.FAILED,
+                    error_detail="error de red",
+                )
         except requests.exceptions.RequestException as e:
             log.warning("Request error %s (intento %d): %s", url, intento, e)
+            if intento == MAX_RETRIES:
+                return DownloadResult(
+                    outcome=DownloadOutcome.FAILED,
+                    error_detail="error de red",
+                )
 
         if intento < MAX_RETRIES:
             time.sleep(RETRY_DELAY * intento)
 
-    return None
+    return DownloadResult(
+        outcome=DownloadOutcome.FAILED,
+        error_detail="error de red",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -329,19 +416,50 @@ def persist_norma(db, data: dict, tipo_norma: str, numero: int, anio: int) -> No
 
 
 def marcar_not_found(db, tipo_norma: str, numero: int, anio: int):
-    """Marca una norma como not_found si no existía previamente."""
+    """Marca una norma como not_found sin degradar registros ya exitosos."""
     existente = (
         db.query(Norma)
         .filter_by(tipo_norma=tipo_norma, numero=numero, anio=anio, deleted_at=None)
         .first()
     )
     if existente:
+        if existente.descarga_estado == "ok":
+            return
+        existente.descarga_estado = "not_found"
+        existente.descarga_error = None
+        db.commit()
         return
     norma = Norma(
         tipo_norma=tipo_norma,
         numero=numero,
         anio=anio,
         descarga_estado="not_found",
+    )
+    db.add(norma)
+    db.commit()
+
+
+def marcar_descarga_fallida(db, tipo_norma: str, numero: int, anio: int, error_detail: str | None):
+    """Marca una norma como descarga_fallida preservando registros ya exitosos."""
+    existente = (
+        db.query(Norma)
+        .filter_by(tipo_norma=tipo_norma, numero=numero, anio=anio, deleted_at=None)
+        .first()
+    )
+    if existente:
+        if existente.descarga_estado == "ok":
+            return
+        existente.descarga_estado = "descarga_fallida"
+        existente.descarga_error = error_detail
+        db.commit()
+        return
+
+    norma = Norma(
+        tipo_norma=tipo_norma,
+        numero=numero,
+        anio=anio,
+        descarga_estado="descarga_fallida",
+        descarga_error=error_detail,
     )
     db.add(norma)
     db.commit()
@@ -358,28 +476,49 @@ def descargar_con_busqueda_anio(
     Intenta descargar una norma probando cada año posible.
 
     Returns:
-        True si se descargó y persistió, False si no se encontró.
+        True si se descargó y persistió, False en cualquier otro caso.
     """
+    primer_anio = anios_posibles[0] if anios_posibles else 0
+    hubo_failed = False
+    failed_details: list[str] = []
+
     for anio in anios_posibles:
         if dry_run:
             log.info("  [DRY-RUN] %s", build_url(tipo_norma, numero, anio))
             continue
 
-        data = download_norma(tipo_norma, numero, anio)
+        result = download_norma(tipo_norma, numero, anio)
         time.sleep(DELAY_ENTRE_REQUESTS)
 
-        if data:
-            result = persist_norma(db, data, tipo_norma, numero, anio)
-            if result:
+        if result.outcome == DownloadOutcome.OK:
+            norma = persist_norma(db, result.data or {}, tipo_norma, numero, anio)
+            if norma:
                 log.info("  OK: %s %d/%d (%d artículos)", tipo_norma, numero, anio,
-                         len(data.get("articulos", [])))
+                         len((result.data or {}).get("articulos", [])))
             else:
                 log.info("  SKIP (ya existe): %s %d/%d", tipo_norma, numero, anio)
             return True
 
+        if result.outcome == DownloadOutcome.NOT_FOUND:
+            log.info("  NOT_FOUND: %s %d/%d", tipo_norma, numero, anio)
+            continue
+
+        hubo_failed = True
+        detalle = result.error_detail or "error desconocido"
+        failed_details.append(f"{anio}: {detalle}")
+        log.warning("  FAILED: %s %d/%d — %s", tipo_norma, numero, anio, detalle)
+
     if not dry_run:
-        # Ningún año funcionó — marcar not_found con el primer año del rango
-        marcar_not_found(db, tipo_norma, numero, anios_posibles[0] if anios_posibles else 0)
+        if hubo_failed:
+            marcar_descarga_fallida(
+                db,
+                tipo_norma,
+                numero,
+                primer_anio,
+                "; ".join(failed_details),
+            )
+        else:
+            marcar_not_found(db, tipo_norma, numero, primer_anio)
 
     return False
 
@@ -539,11 +678,11 @@ def fase2_decretos_referenciados(db, delay=DELAY_ENTRE_REQUESTS, dry_run=False):
             log.info("  [DRY-RUN] %s", build_url(tipo, numero, anio))
             continue
 
-        data = download_norma(tipo, numero, anio)
+        result = download_norma(tipo, numero, anio)
         time.sleep(DELAY_ENTRE_REQUESTS)
 
-        if data:
-            norma = persist_norma(db, data, tipo, numero, anio)
+        if result.outcome == DownloadOutcome.OK:
+            norma = persist_norma(db, result.data or {}, tipo, numero, anio)
             if norma:
                 # Vincular relaciones
                 for rel_id in rel_ids:
@@ -554,8 +693,12 @@ def fase2_decretos_referenciados(db, delay=DELAY_ENTRE_REQUESTS, dry_run=False):
                 log.info("  OK: %s %d/%d → %d relaciones vinculadas", tipo, numero, anio, len(rel_ids))
             else:
                 log.info("  SKIP: %s %d/%d", tipo, numero, anio)
+        elif result.outcome == DownloadOutcome.NOT_FOUND:
+            marcar_not_found(db, tipo, numero, anio)
+            log.info("  NOT_FOUND: %s %d/%d", tipo, numero, anio)
         else:
-            log.info("  NOT FOUND: %s %d/%d", tipo, numero, anio)
+            marcar_descarga_fallida(db, tipo, numero, anio, result.error_detail)
+            log.warning("  FAILED: %s %d/%d — %s", tipo, numero, anio, result.error_detail or "error desconocido")
 
         if descargados % 100 == 0:
             log.info("Fase 2: %d/%d (%.1f%%)", descargados, total, descargados / total * 100)
