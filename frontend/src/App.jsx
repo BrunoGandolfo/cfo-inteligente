@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import Home from './pages/Home';
 import axiosClient from './services/api/axiosClient';
-import Layout from './components/layout/Layout';
 import { Toaster } from 'react-hot-toast';
-import WelcomeModal from './components/modals/WelcomeModal';
 import ErrorBoundary from './components/shared/ErrorBoundary';
 
+const Layout = lazy(() => import('./components/layout/Layout'));
+const WelcomeModal = lazy(() => import('./components/modals/WelcomeModal'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Soporte = lazy(() => import('./pages/Soporte'));
 const Indicadores = lazy(() => import('./pages/Indicadores'));
@@ -13,6 +13,32 @@ const Expedientes = lazy(() => import('./pages/Expedientes'));
 const Contratos = lazy(() => import('./pages/Contratos'));
 const Casos = lazy(() => import('./pages/Casos'));
 const ALA = lazy(() => import('./pages/ALA'));
+
+function PageLoader({ message = 'Cargando módulo...', fullscreen = false }) {
+  return (
+    <div
+      className={
+        fullscreen
+          ? 'min-h-screen bg-bg flex items-center justify-center px-6'
+          : 'flex min-h-[50vh] items-center justify-center px-4'
+      }
+    >
+      <div className="w-full max-w-md rounded-3xl border border-border bg-surface px-8 py-10 shadow-sm">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-surface-alt">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-text-secondary">
+              Cargando
+            </p>
+            <p className="text-sm text-text-secondary">{message}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home');
@@ -112,20 +138,12 @@ function App() {
     }
   };
 
-  const fallback = (
-    <div className="flex items-center justify-center h-screen">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-    </div>
-  );
-
   const token = localStorage.getItem('token');
 
   return (
     <ErrorBoundary>
       {isValidating ? (
-        <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-          <div className="text-slate-400">Verificando sesión...</div>
-        </div>
+        <PageLoader message="Verificando sesión..." fullscreen />
       ) : currentPage === 'home' ? (
         <>
           <Home onLoginSuccess={handleLoginSuccess} />
@@ -143,24 +161,30 @@ function App() {
         </>
       ) : (
         <>
-          <Layout 
-            onNavigate={setCurrentPage} 
-            currentPage={currentPage}
-            onNotarialToggle={() => setCurrentPage('notarial')}
-            onALAToggle={() => setCurrentPage('ala')}
-            onCasosToggle={() => setCurrentPage('casos')}
-          >
-            <Suspense fallback={fallback}>
-              {renderContent()}
-            </Suspense>
-          </Layout>
+          <Suspense fallback={<PageLoader message="Cargando interfaz..." fullscreen />}>
+            <Layout 
+              onNavigate={setCurrentPage} 
+              currentPage={currentPage}
+              onNotarialToggle={() => setCurrentPage('notarial')}
+              onALAToggle={() => setCurrentPage('ala')}
+              onCasosToggle={() => setCurrentPage('casos')}
+            >
+              <Suspense fallback={<PageLoader message="Cargando página..." />}>
+                {renderContent()}
+              </Suspense>
+            </Layout>
+          </Suspense>
           <Toaster position="top-right" />
-          <WelcomeModal 
-            isOpen={showWelcome} 
-            onClose={handleCloseWelcome}
-            frasePreCargada={welcomeFrase}
-            fraseLoading={welcomeFraseLoading}
-          />
+          {showWelcome ? (
+            <Suspense fallback={null}>
+              <WelcomeModal 
+                isOpen={showWelcome} 
+                onClose={handleCloseWelcome}
+                frasePreCargada={welcomeFrase}
+                fraseLoading={welcomeFraseLoading}
+              />
+            </Suspense>
+          ) : null}
         </>
       )}
     </ErrorBoundary>
