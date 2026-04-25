@@ -8,7 +8,7 @@ Define los modelos de validación y respuesta para:
 - Listado de casos
 """
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from datetime import date, datetime
 from typing import Optional
 from uuid import UUID
@@ -63,12 +63,11 @@ class CasoUpdate(BaseModel):
 
 class CasoResponse(CasoBase):
     """Schema de respuesta para un caso."""
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True  # Pydantic v2 - permite ORM mode
 
 
 class CasoList(BaseModel):

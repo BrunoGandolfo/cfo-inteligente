@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ExpedienteCreate(BaseModel):
@@ -18,6 +18,8 @@ class ExpedienteCreate(BaseModel):
 class MovimientoResponse(BaseModel):
     """Schema de respuesta para un movimiento."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     fecha: Optional[date]
     tipo: Optional[str]
@@ -27,12 +29,11 @@ class MovimientoResponse(BaseModel):
     notificado: bool
     created_at: Optional[datetime]
 
-    class Config:
-        from_attributes = True
-
 
 class ExpedienteResponse(BaseModel):
     """Schema de respuesta para un expediente."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: str
     iue: str
@@ -53,9 +54,6 @@ class ExpedienteResponse(BaseModel):
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
     movimientos: Optional[List[MovimientoResponse]] = None
-
-    class Config:
-        from_attributes = True
 
 
 class ExpedienteListResponse(BaseModel):

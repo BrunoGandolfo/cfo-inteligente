@@ -18,7 +18,7 @@ Implementación con Playwright async.
 
 import base64
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 import httpx
@@ -253,7 +253,7 @@ async def consultar_borradores_iass(rut: str) -> Dict[str, Any]:
     Returns:
         Dict con: consultado, tiene_borrador, resultado_texto, fecha_consulta, error
     """
-    fecha_consulta = datetime.utcnow().isoformat()
+    fecha_consulta = datetime.now(timezone.utc).isoformat()
     resultado: Dict[str, Any] = {
         "consultado": False,
         "tiene_borrador": None,
@@ -361,7 +361,7 @@ async def consultar_estado_tramite(nro_tramite: str) -> Dict[str, Any]:
     Returns:
         Dict con: consultado, estado, resultado_texto, fecha_consulta, error
     """
-    fecha_consulta = datetime.utcnow().isoformat()
+    fecha_consulta = datetime.now(timezone.utc).isoformat()
     resultado: Dict[str, Any] = {
         "consultado": False,
         "estado": None,
@@ -469,7 +469,7 @@ async def consultar_expediente_administrativo(nro_expediente: str) -> Dict[str, 
     Returns:
         Dict con: consultado, resultado_texto, fecha_consulta, error
     """
-    fecha_consulta = datetime.utcnow().isoformat()
+    fecha_consulta = datetime.now(timezone.utc).isoformat()
     resultado: Dict[str, Any] = {
         "consultado": False,
         "resultado_texto": "",
@@ -584,7 +584,7 @@ async def consultar_exoneracion_arrendamientos(
         Dict con: consultado, tiene_exoneracion, resultado_texto,
         fecha_consulta, error
     """
-    fecha_consulta = datetime.utcnow().isoformat()
+    fecha_consulta = datetime.now(timezone.utc).isoformat()
     resultado: Dict[str, Any] = {
         "consultado": False,
         "tiene_exoneracion": None,
@@ -733,7 +733,7 @@ async def consultar_constancia_primaria(nro_constancia: str) -> Dict[str, Any]:
     Returns:
         Dict con: consultado, resultado_texto, fecha_consulta, error
     """
-    fecha_consulta = datetime.utcnow().isoformat()
+    fecha_consulta = datetime.now(timezone.utc).isoformat()
     resultado: Dict[str, Any] = {
         "consultado": False,
         "resultado_texto": "",
@@ -867,7 +867,7 @@ async def consultar_devolucion_iva_gasoil(ruc: str) -> Dict[str, Any]:
         Dict con: consultado, es_beneficiario, resultado_texto,
         fecha_consulta, error
     """
-    fecha_consulta = datetime.utcnow().isoformat()
+    fecha_consulta = datetime.now(timezone.utc).isoformat()
     resultado: Dict[str, Any] = {
         "consultado": False,
         "es_beneficiario": None,

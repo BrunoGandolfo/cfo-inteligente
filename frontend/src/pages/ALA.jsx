@@ -131,14 +131,6 @@ function ALA() {
     }));
   };
 
-  const handleBusquedaChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setBusquedasComplementarias(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     

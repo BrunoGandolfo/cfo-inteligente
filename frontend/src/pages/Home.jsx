@@ -46,7 +46,7 @@ export default function Home({ onLoginSuccess }) {
       
       toast.success('Bienvenido al sistema');
       onLoginSuccess();
-    } catch (error) {
+    } catch {
       toast.error('Credenciales incorrectas');
       setLoading(false);
     }

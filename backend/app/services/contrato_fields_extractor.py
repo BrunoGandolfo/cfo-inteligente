@@ -10,7 +10,7 @@ Fecha: Enero 2026
 
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Dict, Any
 
 from app.core.logger import get_logger
@@ -421,7 +421,7 @@ Recuerda:
             estructura_final = {
                 "version": data.get("version", "1.0"),
                 "extraido_por": data.get("extraido_por", "claude-sonnet-4"),
-                "fecha_extraccion": data.get("fecha_extraccion", datetime.utcnow().isoformat() + "Z"),
+                "fecha_extraccion": data.get("fecha_extraccion", datetime.now(timezone.utc).isoformat() + "Z"),
                 "campos": campos_validados,
                 "total_campos": len(campos_validados)
             }

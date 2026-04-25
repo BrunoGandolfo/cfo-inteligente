@@ -2,25 +2,23 @@
 
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class AreaResponse(BaseModel):
     """Schema de respuesta para un área del estudio."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     nombre: str
-
-    class Config:
-        from_attributes = True
 
 
 class SocioResponse(BaseModel):
     """Schema de respuesta para un socio del estudio."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     nombre: str
     porcentaje_participacion: float
-
-    class Config:
-        from_attributes = True

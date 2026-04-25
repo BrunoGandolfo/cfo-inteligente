@@ -29,9 +29,9 @@ function Dashboard() {
   const [loadingRetiro, setLoadingRetiro] = useState(false);
   const [loadingDistrib, setLoadingDistrib] = useState(false);
 
-  const { loading, metricas, filtros, refreshKey } = useMetrics();
-  const { operacionesAll, refetch } = useOperations(refreshKey);
-  const { operaciones: chartData, loading: chartLoading } = useChartData();
+  const { loading, metricas, refreshKey } = useMetrics();
+  const { refetch } = useOperations(refreshKey);
+  const { operaciones: chartData } = useChartData();
 
   // Si no es socio, mostrar vista simplificada de colaborador
   if (!esSocio) {

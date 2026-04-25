@@ -7,7 +7,7 @@ Define los modelos de validación y respuesta para:
 - Respuesta completa de verificación
 """
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from datetime import date, datetime
 from typing import Optional
 from uuid import UUID
@@ -101,6 +101,8 @@ class VerificacionALAUpdate(BaseModel):
 
 class VerificacionALAResponse(BaseModel):
     """Schema de respuesta completa para una verificación ALA."""
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     nombre_completo: str
     tipo_documento: Optional[str] = None
@@ -139,6 +141,3 @@ class VerificacionALAResponse(BaseModel):
     created_at: datetime
     updated_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
-
-    class Config:
-        from_attributes = True  # Pydantic v2 - permite ORM mode

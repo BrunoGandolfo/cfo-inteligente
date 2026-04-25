@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 from typing import Optional, List
 from uuid import UUID
@@ -17,12 +17,11 @@ class MensajeCreate(MensajeBase):
 
 class MensajeResponse(MensajeBase):
     """Schema de respuesta para un mensaje."""
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     conversacion_id: UUID
     created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 class ConversacionBase(BaseModel):
@@ -37,23 +36,20 @@ class ConversacionCreate(ConversacionBase):
 
 class ConversacionResponse(ConversacionBase):
     """Schema de respuesta completa para una conversación con mensajes."""
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     usuario_id: UUID
     created_at: datetime
     updated_at: datetime
     mensajes: List[MensajeResponse] = Field(default_factory=list)
 
-    class Config:
-        from_attributes = True
-
 
 class ConversacionListResponse(BaseModel):
     """Schema de respuesta para listado de conversaciones (sin mensajes)."""
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     titulo: Optional[str] = None
     updated_at: datetime
     cantidad_mensajes: int
-
-    class Config:
-        from_attributes = True
-

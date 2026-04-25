@@ -86,7 +86,7 @@ function Expedientes() {
       setShowModal(false);
       setIueInput('');
       fetchResumen();
-    } catch (err) {
+    } catch {
       // Error ya manejado en el hook
     } finally {
       setAddingExpediente(false);

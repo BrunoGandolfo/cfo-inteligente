@@ -19,7 +19,7 @@ import sys
 import os
 import argparse
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 # Agregar el directorio raíz al path para imports
@@ -162,7 +162,7 @@ def upsert_contrato(
             contrato_existente.contenido_docx = contenido_docx
             contrato_existente.contenido_texto = contenido_texto
             contrato_existente.archivo_original = archivo_original
-            contrato_existente.updated_at = datetime.utcnow()
+            contrato_existente.updated_at = datetime.now(timezone.utc)
             accion = "actualizado"
         else:
             # Insertar nuevo

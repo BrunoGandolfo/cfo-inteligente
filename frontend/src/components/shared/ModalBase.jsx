@@ -18,7 +18,7 @@ export default function ModalBase({
     e.preventDefault();
     try {
       await onSubmit();
-    } catch (error) {
+    } catch {
       toast.error('Error al guardar');
     }
   };

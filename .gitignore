@@ -29,6 +29,9 @@ build/
 *.swp
 *.swo
 .cursor/
+.codex
+.codex/
+.claude/settings.local.json
 
 # OS
 .DS_Store

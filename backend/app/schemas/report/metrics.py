@@ -91,28 +91,9 @@ class MetricsAggregate(BaseModel):
     
     Estructura completa retornada por MetricsAggregator.
     """
-    
-    # Categorías de métricas
-    totals: TotalsMetrics
-    results: ResultsMetrics
-    ratios: RatiosMetrics
-    distribution: DistributionMetrics
-    efficiency: EfficiencyMetrics
-    trends: TrendsMetrics
-    
-    # Metadata del cálculo
-    period_label: str = Field(description="Etiqueta del período")
-    fecha_inicio: date = Field(description="Fecha inicio")
-    fecha_fin: date = Field(description="Fecha fin")
-    duracion_dias: int = Field(description="Días del período")
-    
-    # Area líder (M27)
-    area_lider: Dict[str, Any] = Field(
-        description="Área con más ingresos: {nombre, monto, porcentaje}"
-    )
-    
-    class Config:
-        json_schema_extra = {
+
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "totals": {
                     "ingresos_uyu": 114941988.84,
@@ -140,4 +121,24 @@ class MetricsAggregate(BaseModel):
                 }
             }
         }
+    )
+
+    # Categorías de métricas
+    totals: TotalsMetrics
+    results: ResultsMetrics
+    ratios: RatiosMetrics
+    distribution: DistributionMetrics
+    efficiency: EfficiencyMetrics
+    trends: TrendsMetrics
+    
+    # Metadata del cálculo
+    period_label: str = Field(description="Etiqueta del período")
+    fecha_inicio: date = Field(description="Fecha inicio")
+    fecha_fin: date = Field(description="Fecha fin")
+    duracion_dias: int = Field(description="Días del período")
+    
+    # Area líder (M27)
+    area_lider: Dict[str, Any] = Field(
+        description="Área con más ingresos: {nombre, monto, porcentaje}"
+    )
 

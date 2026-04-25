@@ -28,12 +28,7 @@ export function useOperations(refreshKey) {
       const d = parseISO(op.fecha);
       const inRange = (isAfter(d, from) || d.getTime() === from.getTime()) && (isBefore(d, to) || d.getTime() === to.getTime());
       const locOk = localidad === 'Todas' || (op.localidad ? op.localidad === localidad : true);
-      
-      if (!inRange) {
-      }
-      if (!locOk) {
-      }
-      
+
       return inRange && locOk;
     });
     

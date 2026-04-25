@@ -30,7 +30,7 @@ function ColaboradorView() {
       try {
         const { data } = await axiosClient.get('/api/frases/motivacional');
         setFraseMotivacional(data.frase);
-      } catch (error) {
+      } catch {
         setFraseMotivacional('¡A seguir registrando con excelencia!');
       }
     };

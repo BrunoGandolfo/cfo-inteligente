@@ -7,7 +7,7 @@ Autor: Sistema CFO Inteligente
 Fecha: Octubre 2025
 """
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from datetime import date
 from typing import Optional, Literal
 
@@ -121,21 +121,9 @@ class ReportRequest(BaseModel):
             }
         }
     """
-    
-    period: PeriodConfig = Field(
-        description="Configuración del período principal"
-    )
-    comparison: Optional[ComparisonConfig] = Field(
-        default=None,
-        description="Configuración de comparación (opcional)"
-    )
-    options: ReportOptions = Field(
-        default_factory=ReportOptions,
-        description="Opciones del reporte"
-    )
-    
-    class Config:
-        json_schema_extra = {
+
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "period": {
                     "tipo": "mes_actual"
@@ -153,4 +141,17 @@ class ReportRequest(BaseModel):
                 }
             }
         }
+    )
+
+    period: PeriodConfig = Field(
+        description="Configuración del período principal"
+    )
+    comparison: Optional[ComparisonConfig] = Field(
+        default=None,
+        description="Configuración de comparación (opcional)"
+    )
+    options: ReportOptions = Field(
+        default_factory=ReportOptions,
+        description="Opciones del reporte"
+    )
 

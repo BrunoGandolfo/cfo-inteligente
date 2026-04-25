@@ -7,7 +7,7 @@ Define los modelos de validación y respuesta para:
 - Descargar archivos DOCX
 """
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from datetime import datetime
 from typing import Any, Dict, Optional, List
 from uuid import UUID
@@ -69,6 +69,8 @@ class ContratoUpdate(BaseModel):
 
 class ContratoResponse(ContratoBase):
     """Schema de respuesta para un contrato (sin contenido_docx)."""
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     fuente_original: str
     archivo_original: Optional[str] = None
@@ -87,9 +89,6 @@ class ContratoResponse(ContratoBase):
             except (json.JSONDecodeError, TypeError):
                 obj.campos_editables = None
         return super().model_validate(obj)
-    
-    class Config:
-        from_attributes = True  # Pydantic v2 - permite ORM mode
 
 
 class ContratoBusquedaParams(BaseModel):

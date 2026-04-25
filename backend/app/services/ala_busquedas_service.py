@@ -11,7 +11,7 @@ Decreto 379/018 - Art. 44 C.4
 
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import anthropic
@@ -508,7 +508,7 @@ def consultar_dgi_certificado(rut_ci: str) -> Dict[str, Any]:
     Returns:
         Dict con claves: consultado, vigente, resultado_texto, fecha_consulta, error
     """
-    fecha_consulta = datetime.utcnow().isoformat()
+    fecha_consulta = datetime.now(timezone.utc).isoformat()
     resultado: Dict[str, Any] = {
         "consultado": False,
         "vigente": None,
@@ -657,7 +657,7 @@ def consultar_dgr_interdicciones(ci: str) -> Dict[str, Any]:
         Dict con: consultado, tiene_interdicciones, resultado_texto,
         fecha_consulta, error
     """
-    fecha_consulta = datetime.utcnow().isoformat()
+    fecha_consulta = datetime.now(timezone.utc).isoformat()
     ci_limpia = re.sub(r"\s+", "", str(ci or "")).strip()
 
     logger.info(f"Consulta DGR Interdicciones solicitada para CI={ci_limpia}")

@@ -129,11 +129,10 @@ export function useStreamingChat() {
       });
 
     } catch (error) {
-      if (error.name === 'AbortError') {
-      } else {
+      if (error.name !== 'AbortError') {
         console.error('Error en streaming:', error);
         toast.error('Error al procesar la pregunta');
-        
+
         setMessages(prev => prev.map(msg =>
           msg.id === assistantMsgId
             ? { ...msg, content: 'Lo siento, hubo un error al procesar tu pregunta.', streaming: false }

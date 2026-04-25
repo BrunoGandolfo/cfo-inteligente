@@ -201,7 +201,6 @@ function prepareLocationData(operaciones) {
     if (loc && data[loc]) {
       if (tipo === 'INGRESO') data[loc].ingresos += monto;
       if (tipo === 'GASTO') data[loc].gastos += monto;
-    } else if (loc) {
     }
   });
   

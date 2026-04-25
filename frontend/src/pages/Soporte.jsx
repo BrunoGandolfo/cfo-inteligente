@@ -93,11 +93,6 @@ export default function Soporte({ onNavigate }) {
     ];
   })();
 
-  // Mensaje de bienvenida según acceso
-  const textoAyuda = (esSocio || veExpedientesYCasos || veALa)
-    ? 'Preguntame lo que necesites sobre cómo usar CFO Inteligente.'
-    : 'Preguntame sobre cómo registrar ingresos y gastos.';
-
   const mensajeBienvenida = mensajes.length === 0;
 
   return (
