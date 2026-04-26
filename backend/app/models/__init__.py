@@ -19,6 +19,7 @@ from app.models.verificacion_ala import VerificacionALA, ListaALAMetadata
 from app.models.consulta_contable import ConsultaContable
 from app.models.norma import Norma, NormaArticulo, NormaRelacion
 from app.models.ley_alias import LeyAlias
+from app.models.resolucion_urcdp import ResolucionURCDP
 
 __all__ = [
     "Area",
@@ -54,4 +55,5 @@ __all__ = [
     "NormaArticulo",
     "NormaRelacion",
     "LeyAlias",
+    "ResolucionURCDP",
 ]
