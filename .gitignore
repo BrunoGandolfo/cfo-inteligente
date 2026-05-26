@@ -77,3 +77,6 @@ backend/certificado_*
 cookies.txt
 INFORME_*.md
 informe_*.md
+clasificacion_urcdp_log.txt
+rescrape_urcdp_log.txt
+anuario_2019.csv
