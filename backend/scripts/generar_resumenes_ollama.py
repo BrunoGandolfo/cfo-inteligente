@@ -13,6 +13,7 @@ Uso:
     python scripts/generar_resumenes_ollama.py --modelo qwen2.5-128k:latest --batch-size 50
 """
 
+import os
 import sys
 import time
 import json
@@ -24,8 +25,15 @@ from datetime import datetime
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 # Configuración
-DATABASE_URL = "postgresql://postgres:NLlXASvwKuOHCUsDpdUWcojpPDUDLmzx@shortline.proxy.rlwy.net:50827/railway"
+DATABASE_URL = os.getenv("RAILWAY_DATABASE_URL")
+if not DATABASE_URL:
+    sys.exit("RAILWAY_DATABASE_URL no configurada (revisar .env)")
+
 OLLAMA_URL = "http://localhost:11434/api/generate"
 OLLAMA_MODEL = "qwen2.5:32b"  # Modelo por defecto
 OLLAMA_TIMEOUT = 300  # 5 minutos (modelo local puede tardar)

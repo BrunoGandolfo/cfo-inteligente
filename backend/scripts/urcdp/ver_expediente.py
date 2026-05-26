@@ -1,11 +1,21 @@
+import os
+import sys
+
 import requests
 
-API = "https://cfo-inteligente-production.up.railway.app"
+from dotenv import load_dotenv
+
+load_dotenv()
+
+API = os.getenv("CFO_API_URL")
+PASSWORD = os.getenv("CFO_API_PASSWORD")
+if not API or not PASSWORD:
+    sys.exit("CFO_API_URL / CFO_API_PASSWORD no configuradas (revisar .env)")
+
 IUE = "381-199/2021"
 
 # Probar ambos emails
 emails = ["bgandolfo@grupoconexion.uy", "bgandolfo@cgmasociados.com"]
-PASSWORD = "Hipolito18"
 token = None
 
 for email in emails:
