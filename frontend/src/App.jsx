@@ -13,6 +13,7 @@ const Expedientes = lazy(() => import('./pages/Expedientes'));
 const Contratos = lazy(() => import('./pages/Contratos'));
 const Casos = lazy(() => import('./pages/Casos'));
 const ALA = lazy(() => import('./pages/ALA'));
+const Contable = lazy(() => import('./pages/Contable'));
 
 function PageLoader({ message = 'Cargando módulo...', fullscreen = false }) {
   return (
@@ -126,6 +127,8 @@ function App() {
         return <Contratos />;
       case 'ala':
         return <ALA />;
+      case 'contable':
+        return <Contable />;
       case 'casos':
         return <Casos />;
       case 'soporte':
@@ -167,6 +170,7 @@ function App() {
               currentPage={currentPage}
               onNotarialToggle={() => setCurrentPage('notarial')}
               onALAToggle={() => setCurrentPage('ala')}
+              onContableToggle={() => setCurrentPage('contable')}
               onCasosToggle={() => setCurrentPage('casos')}
             >
               <Suspense fallback={<PageLoader message="Cargando página..." />}>
