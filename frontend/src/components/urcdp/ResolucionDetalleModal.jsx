@@ -35,8 +35,17 @@ function ResolucionDetalleModal({ open, onClose, resolucion, loading }) {
       ? `Resolución ${resolucion.numero}`
       : 'Resolución URCDP';
 
+  // Resumen breve que aparece pegado arriba mientras se hace scroll del texto
+  const resumenSticky = [
+    resolucion?.tema,
+    resolucion?.resultado,
+    resolucion?.fecha ? formatearFecha(resolucion.fecha) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
-    <Modal open={open} onClose={onClose} title={identificador} maxWidth="max-w-4xl">
+    <Modal open={open} onClose={onClose} title={identificador} maxWidth="max-w-5xl">
       {loading && !resolucion ? (
         <div className="py-12 text-center text-sm text-text-secondary">
           Cargando resolución…
@@ -47,6 +56,17 @@ function ResolucionDetalleModal({ open, onClose, resolucion, loading }) {
         </div>
       ) : (
         <div className="space-y-6">
+          {/* Barra sticky de contexto: visible siempre, también al hacer scroll del texto */}
+          {resumenSticky && (
+            <div className="sticky -top-6 -mx-6 -mt-6 px-6 py-2.5 bg-surface/95 backdrop-blur border-b border-border z-10">
+              <p className="text-xs text-text-secondary truncate">
+                <span className="font-semibold text-text-primary">{identificador}</span>
+                <span className="mx-2 text-text-muted">·</span>
+                {resumenSticky}
+              </p>
+            </div>
+          )}
+
           {/* Metadata estructurada */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pb-4 border-b border-border">
             <Campo label="Fecha" value={formatearFecha(resolucion.fecha)} />
@@ -122,18 +142,21 @@ function ResolucionDetalleModal({ open, onClose, resolucion, loading }) {
             </div>
           )}
 
-          {/* Texto completo */}
+          {/* Texto completo: siempre visible, sin colapsable. El modal scrollea. */}
           {resolucion.texto_completo && (
-            <details className="rounded-lg border border-border" open>
-              <summary className="px-4 py-2.5 cursor-pointer text-sm font-semibold text-text-primary bg-surface-alt/60 rounded-t-lg">
-                Texto completo
-              </summary>
-              <div className="px-4 py-3 max-h-[40vh] overflow-y-auto">
-                <pre className="text-xs text-text-primary whitespace-pre-wrap font-sans leading-relaxed">
-                  {resolucion.texto_completo}
-                </pre>
+            <div className="rounded-lg border border-border">
+              <div className="px-5 py-3 text-sm font-semibold text-text-primary bg-surface-alt/60 rounded-t-lg flex items-center justify-between gap-2">
+                <span>Texto completo</span>
+                <span className="text-[10px] font-normal text-text-muted uppercase tracking-wider">
+                  {resolucion.texto_completo.length.toLocaleString('es-UY')} caracteres
+                </span>
               </div>
-            </details>
+              <div className="px-6 py-5">
+                <article className="text-[15px] leading-7 whitespace-pre-wrap max-w-[70ch] mx-auto text-text-primary">
+                  {resolucion.texto_completo}
+                </article>
+              </div>
+            </div>
           )}
         </div>
       )}
