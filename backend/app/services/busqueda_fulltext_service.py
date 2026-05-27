@@ -72,6 +72,15 @@ _SQL_BUSQUEDA = text(
                 32
             ) * 10
             + ts_rank_cd(na.documento_tsv, consulta.q_any, 32)
+            -- Boost por match en el nombre de la norma: peso alto (50) para
+            -- que un nombre que coincide con el query (ej. "ley de sociedades
+            -- comerciales" matcheando la Ley 16.060) domine sobre matches
+            -- dispersos en artículos de leyes voluminosas (LUC, etc.).
+            + ts_rank_cd(
+                to_tsvector('spanish', coalesce(n.nombre, '')),
+                coalesce(consulta.q_all, consulta.q_any),
+                32
+            ) * 50
         ) AS rank
     FROM normas_articulos na
     JOIN normas n ON n.id = na.norma_id
@@ -89,6 +98,11 @@ _SQL_BUSQUEDA = text(
                 32
             ) * 10
             + ts_rank_cd(na.documento_tsv, consulta.q_any, 32)
+            + ts_rank_cd(
+                to_tsvector('spanish', coalesce(n.nombre, '')),
+                coalesce(consulta.q_all, consulta.q_any),
+                32
+            ) * 50
           ) >= :min_rank
     ORDER BY rank DESC, n.anio DESC, n.numero DESC, na.numero_articulo
     LIMIT :limit

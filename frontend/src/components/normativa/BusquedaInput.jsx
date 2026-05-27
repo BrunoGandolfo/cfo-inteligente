@@ -123,7 +123,7 @@ function BusquedaInput({
             <div className="max-h-80 overflow-y-auto p-2">
               {normalizedSuggestions.map((suggestion, index) => (
                 <button
-                  key={suggestion.id}
+                  key={suggestion.alias ?? suggestion.id ?? `${suggestion.norma_id}-${index}`}
                   type="button"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => {

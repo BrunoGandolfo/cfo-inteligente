@@ -1,7 +1,10 @@
 import { useEffect } from 'react'
-import { BookOpen, CalendarDays, FileText, Scale } from 'lucide-react'
+import { BookOpen, CalendarDays, FileText } from 'lucide-react'
 import ArticuloCard from './ArticuloCard'
-import RelacionesPanel from './RelacionesPanel'
+
+// RelacionesPanel se oculta intencionalmente: con normas como la LUC (335
+// conexiones) el panel sepulta el contenido útil. Se podrá reintroducir
+// como acordeón cerrado por defecto en una iteración futura.
 
 const formatDate = (value) => {
   if (!value) {
@@ -68,7 +71,7 @@ function NormaDetalle({
             <p className="mt-4 text-sm leading-7 text-text-secondary">{norma.resumen}</p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3 xl:w-[24rem] xl:grid-cols-1">
+          <div className="grid gap-3 sm:grid-cols-2 xl:w-[24rem] xl:grid-cols-1">
             <div className="rounded-3xl border border-border bg-surface p-4">
               <div className="flex items-center gap-2 text-sm text-text-secondary">
                 <CalendarDays className="h-4 w-4" />
@@ -87,15 +90,6 @@ function NormaDetalle({
                 {norma.articulos.length} navegables
               </div>
             </div>
-            <div className="rounded-3xl border border-border bg-surface p-4">
-              <div className="flex items-center gap-2 text-sm text-text-secondary">
-                <Scale className="h-4 w-4" />
-                <span>Relaciones</span>
-              </div>
-              <div className="mt-2 text-sm font-semibold text-text-primary">
-                {(norma.relaciones_entrantes?.length ?? 0) + (norma.relaciones_salientes?.length ?? 0)} conexiones
-              </div>
-            </div>
           </div>
         </div>
 
@@ -112,11 +106,6 @@ function NormaDetalle({
           ))}
         </div>
       </section>
-
-      <RelacionesPanel
-        relacionesEntrantes={norma.relaciones_entrantes}
-        relacionesSalientes={norma.relaciones_salientes}
-      />
 
       <section className="rounded-[2rem] border border-border bg-surface p-5">
         <div className="flex items-center gap-3 border-b border-border pb-4">

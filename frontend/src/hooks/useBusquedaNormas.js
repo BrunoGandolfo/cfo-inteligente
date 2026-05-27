@@ -6,8 +6,6 @@ import {
   resolverAlias,
 } from '../services/api/normativa'
 
-const NORMA_DESTACADA_ID = 'norma-19574'
-
 export function useBusquedaNormas() {
   const [query, setQuery] = useState('')
   const [resultados, setResultados] = useState([])
@@ -34,41 +32,24 @@ export function useBusquedaNormas() {
     return norma
   }, [])
 
+  // Bootstrap: solo sugerencias iniciales. No precargamos una norma destacada
+  // porque el ID era del mock antiguo y el backend devuelve 422 con cualquier
+  // string que no sea UUID. El usuario verá una norma cuando busque o clickee.
   useEffect(() => {
     let active = true
 
-    const bootstrap = async () => {
-      setLoadingNorma(true)
-
-      // Sugerencias iniciales y norma destacada se cargan independientemente:
-      // si la destacada no existe en el backend (404), no debe romper la página.
-      const [normaResult, sugerenciasResult] = await Promise.allSettled([
-        cargarNorma(NORMA_DESTACADA_ID),
-        obtenerSugerenciasNormas(''),
-      ])
-
-      if (!active) {
-        return
-      }
-
-      if (normaResult.status === 'fulfilled' && normaResult.value) {
-        setNormaSeleccionada(normaResult.value)
-        setArticuloSeleccionadoId(normaResult.value.articulos?.[0]?.id ?? null)
-      }
-
-      if (sugerenciasResult.status === 'fulfilled') {
-        setSugerencias(sugerenciasResult.value)
-      }
-
-      setLoadingNorma(false)
-    }
-
-    bootstrap()
+    obtenerSugerenciasNormas('')
+      .then((res) => {
+        if (active) setSugerencias(res)
+      })
+      .catch(() => {
+        if (active) setSugerencias([])
+      })
 
     return () => {
       active = false
     }
-  }, [cargarNorma])
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -123,17 +104,27 @@ export function useBusquedaNormas() {
           setTotal(response.total)
         })
 
-        const targetNormaId = aliasNorma?.id ?? response.resultados[0]?.norma_id
-        const targetArticuloId = response.resultados[0]?.id ?? aliasNorma?.articulos?.[0]?.id
+        const targetNormaId =
+          aliasNorma?.norma_id ?? aliasNorma?.id ?? response.resultados[0]?.norma_id
+        const targetArticuloId = response.resultados[0]?.id ?? null
 
         if (targetNormaId) {
           setLoadingNorma(true)
-          const norma = await cargarNorma(targetNormaId)
-          if (requestIdRef.current !== requestId) {
-            return
+          try {
+            const norma = await cargarNorma(targetNormaId)
+            if (requestIdRef.current !== requestId) {
+              return
+            }
+            setNormaSeleccionada(norma)
+            setArticuloSeleccionadoId(targetArticuloId ?? norma?.articulos?.[0]?.id ?? null)
+          } catch {
+            // Norma referenciada por el alias no existe en BD: dejamos
+            // los resultados visibles sin abrir detalle.
+            if (requestIdRef.current === requestId) {
+              setNormaSeleccionada(null)
+              setArticuloSeleccionadoId(null)
+            }
           }
-          setNormaSeleccionada(norma)
-          setArticuloSeleccionadoId(targetArticuloId ?? norma.articulos[0]?.id ?? null)
         }
       } catch (nextError) {
         if (requestIdRef.current === requestId) {
@@ -191,29 +182,23 @@ export function useBusquedaNormas() {
     setTotal(0)
     setError(null)
     setHasSearched(false)
-    const [normaResult, sugerenciasResult] = await Promise.allSettled([
-      cargarNorma(NORMA_DESTACADA_ID),
-      obtenerSugerenciasNormas(''),
-    ])
-    if (normaResult.status === 'fulfilled' && normaResult.value) {
-      setNormaSeleccionada(normaResult.value)
-      setArticuloSeleccionadoId(normaResult.value.articulos?.[0]?.id ?? null)
-    } else {
-      setNormaSeleccionada(null)
-      setArticuloSeleccionadoId(null)
+    setNormaSeleccionada(null)
+    setArticuloSeleccionadoId(null)
+    try {
+      const fresh = await obtenerSugerenciasNormas('')
+      setSugerencias(fresh)
+    } catch {
+      setSugerencias([])
     }
-    if (sugerenciasResult.status === 'fulfilled') {
-      setSugerencias(sugerenciasResult.value)
-    }
-  }, [cargarNorma])
+  }, [])
 
   const stats = useMemo(
     () => ({
       totalResultados: total,
-      articulosEnDetalle: normaSeleccionada?.articulos.length ?? 0,
+      articulosEnDetalle: normaSeleccionada?.articulos?.length ?? 0,
       relaciones:
-        (normaSeleccionada?.relaciones_entrantes.length ?? 0) +
-        (normaSeleccionada?.relaciones_salientes.length ?? 0),
+        (normaSeleccionada?.relaciones_entrantes?.length ?? 0) +
+        (normaSeleccionada?.relaciones_salientes?.length ?? 0),
     }),
     [normaSeleccionada, total]
   )
