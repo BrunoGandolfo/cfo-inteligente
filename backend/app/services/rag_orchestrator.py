@@ -363,11 +363,66 @@ async def ejecutar_rag(
         ) from exc
 
     t0 = time.perf_counter()
+
+    # Paso 1: clasificar la consulta. El clasificador (qwen3.5:4b) reformula la
+    # pregunta del abogado en queries cortas optimizadas para FTS. Internamente
+    # ya maneja timeout (10s) y errores devolviendo un default con queries=[consulta]
+    # — aún así envolvemos la llamada por defensa para que ningún fallo del
+    # clasificador interrumpa el pipeline principal.
     try:
-        documentos_raw: List[Dict[str, Any]] = await buscar_hibrido(query=consulta, db=db, top_k=8)
+        classification = await clasificar_consulta(consulta)
+    except Exception as exc:
+        logger.warning(
+            "Clasificador lanzó excepción inesperada (%s); continuando con consulta original.",
+            exc,
+        )
+        classification = {"queries": [consulta]}
+
+    queries_raw = classification.get("queries") if isinstance(classification, dict) else None
+    queries: List[str] = [
+        q.strip() for q in (queries_raw or []) if isinstance(q, str) and q.strip()
+    ]
+    logger.info("RAG queries clasificadas: %s", queries or [consulta])
+
+    # Si el clasificador no devolvió queries o devolvió solamente la consulta
+    # literal (su default de fallback), usamos la pregunta original con el top_k
+    # estándar. Si reformuló, hacemos búsqueda por cada sub-query y mergeamos
+    # quedándonos con el mejor score_rrf por documento.
+    es_fallback = (not queries) or queries == [consulta]
+    try:
+        if es_fallback:
+            documentos_raw: List[Dict[str, Any]] = await buscar_hibrido(
+                query=consulta, db=db, top_k=8
+            )
+        else:
+            por_id: Dict[str, Dict[str, Any]] = {}
+            for sub_query in queries:
+                try:
+                    parciales = await buscar_hibrido(query=sub_query, db=db, top_k=5)
+                except Exception as exc:
+                    logger.warning(
+                        "buscar_hibrido falló para sub-query %r: %s",
+                        sub_query[:80],
+                        exc,
+                    )
+                    continue
+                for doc in parciales:
+                    doc_id = str(doc.get("id") or "")
+                    if not doc_id:
+                        continue
+                    score = float(doc.get("score_rrf") or 0.0)
+                    actual = por_id.get(doc_id)
+                    if actual is None or score > float(actual.get("score_rrf") or 0.0):
+                        por_id[doc_id] = doc
+            documentos_raw = sorted(
+                por_id.values(),
+                key=lambda d: float(d.get("score_rrf") or 0.0),
+                reverse=True,
+            )[:8]
     except Exception as exc:
         logger.exception("Error en buscar_hibrido")
         raise RAGError(f"Falló la búsqueda de documentos: {exc}", status_code=500) from exc
+
     tiempo_busqueda_ms = int((time.perf_counter() - t0) * 1000)
     logger.info("RAG retrieval | docs=%d tiempo=%dms", len(documentos_raw), tiempo_busqueda_ms)
 
