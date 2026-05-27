@@ -31,7 +31,46 @@ export function useJurisprudencia() {
   };
 
   /**
+   * Comparador robusto: ordena por fecha DESC (más reciente primero), NULLS LAST.
+   * Tolera fechas como string ISO ("YYYY-MM-DD" o "YYYY-MM-DDTHH:mm:ss..."),
+   * Date objects, o timestamps numéricos. Cualquier valor no parseable cae al
+   * final como si fuera null.
+   */
+  const _tsFecha = (v) => {
+    if (v === null || v === undefined || v === '') return NaN;
+    if (v instanceof Date) return v.getTime();
+    const t = Date.parse(v);  // parsea ISO strings y la mayoría de formatos
+    return Number.isNaN(t) ? NaN : t;
+  };
+
+  const _ordenarPorFechaDesc = (lista) =>
+    [...(lista || [])].sort((a, b) => {
+      const ta = _tsFecha(a?.fecha);
+      const tb = _tsFecha(b?.fecha);
+      const aNaN = Number.isNaN(ta);
+      const bNaN = Number.isNaN(tb);
+      if (aNaN && bNaN) return 0;
+      if (aNaN) return 1;   // nulls al final
+      if (bNaN) return -1;
+      return tb - ta;       // DESC: más nuevo primero
+    });
+
+  /**
    * Búsqueda full-text + ILIKE.
+   *
+   * NOTA SOBRE PRECISIÓN:
+   * El backend usa plainto_tsquery('spanish', q) que internamente une los
+   * términos con AND. Es decir, "responsabilidad extracontractual" YA exige
+   * que ambos lexemas aparezcan en la sentencia (no es OR). Si igual aparecen
+   * resultados de "responsabilidad contractual", la causa es:
+   *   (a) el stemmer español comparte raíz "contractual" para ambas palabras
+   *       en algunos contextos, o
+   *   (b) el fallback ILIKE del backend en numero/sede/abstract trae matches
+   *       parciales que no respetan la frase exacta.
+   * Para frase literal hay que cambiar backend a phraseto_tsquery o agregar
+   * un filtro client-side post-recepción. Dejo el query tal cual: enviar
+   * espacios entre términos da el mejor comportamiento posible con AND.
+   *
    * @param {string} query
    * @param {number} limit
    * @param {number} offset
@@ -40,12 +79,13 @@ export function useJurisprudencia() {
     try {
       setLoading(true);
       setError(null);
+      const q = (query || '').trim().replace(/\s+/g, ' ');
       const { data } = await axiosClient.get('/api/jurisprudencia/buscar', {
-        params: { q: query, limit, offset },
+        params: { q, limit, offset },
       });
       setSentencias(data.sentencias || []);
       setTotal(data.total || 0);
-      setUltimaQuery(data.query || query);
+      setUltimaQuery(data.query || q);
       setModoLista('busqueda');
       return data;
     } catch (err) {
@@ -80,7 +120,11 @@ export function useJurisprudencia() {
         }
       });
       const { data } = await axiosClient.get('/api/jurisprudencia/', { params });
-      setSentencias(data.sentencias || []);
+      // El backend ya ordena por fecha DESC NULLS LAST. Reordenamos en cliente
+      // como defensa en profundidad: si alguien cambia el orden del backend o
+      // si la fecha llegara como Date/timestamp en vez de ISO string, el
+      // listado sigue mostrando lo más reciente arriba.
+      setSentencias(_ordenarPorFechaDesc(data.sentencias));
       setTotal(data.total || 0);
       setUltimaQuery('');
       setModoLista('listado');

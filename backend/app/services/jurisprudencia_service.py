@@ -26,57 +26,58 @@ def buscar_sentencias(
     offset: int = 0,
 ) -> Dict[str, Any]:
     """
-    Búsqueda combinada: full-text en español sobre texto_completo
-    + ILIKE en numero, sede, abstract y coincidencia en materias.
-
-    Primero ranquea resultados full-text por ts_rank, luego agrega
-    coincidencias ILIKE que no estén ya incluidas.
+    Búsqueda priorizada: full-text en español sobre texto_completo.
+    ILIKE en numero/sede/abstract/materias es FALLBACK puro cuando FTS = 0
+    (preserva recall para números de sentencia, sedes y materias sin matchear
+    FTS, sin ensuciar resultados cuando FTS ya encontró lo relevante).
     """
     if not query or not query.strip():
         return {"total": 0, "sentencias": [], "query": query, "limit": limit, "offset": offset}
 
     query_limpio = query.strip()
-    patron = f"%{query_limpio}%"
 
-    # --- Full-text search ---
+    # --- Full-text search (prioritario) ---
+    # websearch_to_tsquery soporta "frases exactas" entre comillas, -exclusiones
+    # y AND implícito entre términos sin comillas (sintaxis tipo buscador web).
+    # ts_rank_cd pondera proximidad ("cover density"): ranquea más alto los
+    # documentos donde los lexemas aparecen cerca entre sí, no solo donde
+    # aparecen muchas veces dispersas.
     tsvector = func.to_tsvector("spanish", func.coalesce(Sentencia.texto_completo, ""))
-    tsquery = func.plainto_tsquery("spanish", query_limpio)
-    rank = func.ts_rank(tsvector, tsquery).label("rank")
+    tsquery = func.websearch_to_tsquery("spanish", query_limpio)
+    rank = func.ts_rank_cd(tsvector, tsquery).label("rank")
 
-    ft_query = (
+    ft_results = (
         db.query(Sentencia, rank)
         .filter(
             Sentencia.deleted_at.is_(None),
             tsvector.op("@@")(tsquery),
         )
         .order_by(desc("rank"))
+        .all()
     )
-    ft_results = ft_query.all()
-    ft_sentencias = [row[0] for row in ft_results]
-    ft_ids = {s.id for s in ft_sentencias}
 
-    # --- ILIKE fallback en campos cortos ---
-    ilike_query = (
-        db.query(Sentencia)
-        .filter(
-            Sentencia.deleted_at.is_(None),
-            ~Sentencia.id.in_(ft_ids) if ft_ids else True,
+    if ft_results:
+        # FTS encontró matches relevantes → no mezclar con ILIKE para no ensuciar.
+        sentencias = [row[0] for row in ft_results]
+    else:
+        # Fallback ILIKE: solo se activa cuando FTS no encuentra nada. Útil
+        # para queries atípicas (número de sentencia, nombre de sede exacto,
+        # tokens raros que el diccionario español descarta).
+        patron = f"%{query_limpio}%"
+        sentencias = (
+            db.query(Sentencia)
+            .filter(
+                Sentencia.deleted_at.is_(None),
+                (Sentencia.numero.ilike(patron))
+                | (Sentencia.sede.ilike(patron))
+                | (Sentencia.abstract.ilike(patron))
+                | (Sentencia.materias.any(query_limpio)),
+            )
+            .all()
         )
-        .filter(
-            (Sentencia.numero.ilike(patron))
-            | (Sentencia.sede.ilike(patron))
-            | (Sentencia.abstract.ilike(patron))
-            | (Sentencia.materias.any(query_limpio))
-        )
-    )
-    ilike_sentencias = ilike_query.all()
 
-    # Combinar: full-text primero, luego ILIKE extras
-    combinadas = ft_sentencias + ilike_sentencias
-    total = len(combinadas)
-
-    # Aplicar paginación sobre el resultado combinado
-    pagina = combinadas[offset : offset + limit]
+    total = len(sentencias)
+    pagina = sentencias[offset : offset + limit]
 
     return {
         "total": total,
