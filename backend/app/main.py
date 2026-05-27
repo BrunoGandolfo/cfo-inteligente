@@ -131,3 +131,6 @@ app.include_router(contable_router, prefix="/api/contable", tags=["Contable"])
 
 from app.api.tramites_dgr import router as tramites_dgr_router
 app.include_router(tramites_dgr_router, prefix="/api/tramites-dgr", tags=["tramites-dgr"])
+
+from app.api.rag import router as rag_router
+app.include_router(rag_router)
