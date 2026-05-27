@@ -132,8 +132,9 @@ function App() {
         return <ALA />;
       case 'contable':
         return <Contable />;
-      case 'normativa':
-        return <Normativa />;
+      // Normativa: deshabilitado hasta completar corpus de códigos fundamentales.
+      // case 'normativa':
+      //   return <Normativa />;
       case 'jurisprudencia':
         return <Jurisprudencia />;
       case 'urcdp':

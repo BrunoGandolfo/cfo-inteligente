@@ -30,7 +30,8 @@ export function MobileNav({ isOpen, onClose, onChatToggle, onOpsToggle, onSoport
     { key: 'ALA', icon: Shield, label: 'ALA', action: () => { onALAToggle?.(); onClose(); } },
     { key: 'Contable', icon: Calculator, label: 'Contable', action: () => { onContableToggle?.(); onClose(); } },
     { key: 'Casos', icon: Briefcase, label: 'Casos', action: () => { onCasosToggle?.(); onClose(); } },
-    { key: 'Normativa', icon: BookOpen, label: 'Normativa', action: () => { onNormativaToggle?.(); onClose(); } },
+    // Normativa: deshabilitado hasta completar corpus de códigos fundamentales.
+    // { key: 'Normativa', icon: BookOpen, label: 'Normativa', action: () => { onNormativaToggle?.(); onClose(); } },
     { key: 'Jurisprudencia', icon: Scale, label: 'Jurisprudencia', action: () => { onJurisprudenciaToggle?.(); onClose(); } },
     { key: 'URCDP', icon: Shield, label: 'Protección de Datos', action: () => { onURCDPToggle?.(); onClose(); } },
     { key: 'Operaciones', icon: FileText, label: 'Operaciones', action: () => { onOpsToggle?.(); onClose(); } },

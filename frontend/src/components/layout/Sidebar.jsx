@@ -28,7 +28,8 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
     { key: 'ALA', icon: Shield, label: 'ALA', action: onALAToggle },
     { key: 'Contable', icon: Calculator, label: 'Contable', action: onContableToggle },
     { key: 'Casos', icon: Briefcase, label: 'Casos', action: onCasosToggle },
-    { key: 'Normativa', icon: BookOpen, label: 'Normativa', action: onNormativaToggle },
+    // Normativa: deshabilitado hasta completar corpus de códigos fundamentales.
+    // { key: 'Normativa', icon: BookOpen, label: 'Normativa', action: onNormativaToggle },
     { key: 'Jurisprudencia', icon: Scale, label: 'Jurisprudencia', action: onJurisprudenciaToggle },
     { key: 'URCDP', icon: Shield, label: 'Protección de Datos', action: onURCDPToggle },
     { key: 'Operaciones', icon: FileText, label: 'Operaciones', action: onOpsToggle },
