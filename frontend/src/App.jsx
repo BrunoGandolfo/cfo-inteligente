@@ -16,6 +16,7 @@ const ALA = lazy(() => import('./pages/ALA'));
 const Contable = lazy(() => import('./pages/Contable'));
 const Normativa = lazy(() => import('./pages/Normativa'));
 const Jurisprudencia = lazy(() => import('./pages/Jurisprudencia'));
+const URCDP = lazy(() => import('./pages/URCDP'));
 
 function PageLoader({ message = 'Cargando módulo...', fullscreen = false }) {
   return (
@@ -135,6 +136,8 @@ function App() {
         return <Normativa />;
       case 'jurisprudencia':
         return <Jurisprudencia />;
+      case 'urcdp':
+        return <URCDP />;
       case 'casos':
         return <Casos />;
       case 'soporte':
@@ -180,6 +183,7 @@ function App() {
               onCasosToggle={() => setCurrentPage('casos')}
               onNormativaToggle={() => setCurrentPage('normativa')}
               onJurisprudenciaToggle={() => setCurrentPage('jurisprudencia')}
+              onURCDPToggle={() => setCurrentPage('urcdp')}
             >
               <Suspense fallback={<PageLoader message="Cargando página..." />}>
                 {renderContent()}
