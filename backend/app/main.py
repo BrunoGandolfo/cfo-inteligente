@@ -117,6 +117,12 @@ app.include_router(contratos_router)
 from app.api import jurisprudencia
 app.include_router(jurisprudencia.router, prefix="/api/jurisprudencia", tags=["jurisprudencia"])
 
+from app.api.normativa import router as normativa_router
+app.include_router(normativa_router, prefix="/api/normativa", tags=["normativa"])
+
+from app.api.urcdp import router as urcdp_router
+app.include_router(urcdp_router, prefix="/api/urcdp", tags=["urcdp"])
+
 from app.api.ala import router as ala_router
 app.include_router(ala_router, prefix="/api/ala", tags=["ALA - Anti Lavado"])
 

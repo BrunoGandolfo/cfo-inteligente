@@ -5,7 +5,7 @@ URCDP: Unidad Reguladora y de Control de Datos Personales (Uruguay).
 """
 import uuid
 
-from sqlalchemy import Column, Date, DateTime, Integer, String, Text, func
+from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 
 from app.core.database import Base, utc_now
@@ -26,6 +26,12 @@ class ResolucionURCDP(Base):
     texto_completo = Column(Text, nullable=False)
     fuente_url = Column(String(500), nullable=True)
     archivo_origen = Column(String(200), nullable=False)
+    tema_detalle = Column(String(300), nullable=True)
+    resultado_detalle = Column(String(300), nullable=True)
+    normas_citadas = Column(Text, nullable=True)
+    clasificado_por_ia = Column(Boolean, nullable=True, default=False)
+    clasificado_at = Column(DateTime(timezone=False), nullable=True)
+    rescrapeado = Column(Boolean, nullable=True, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(
         DateTime(timezone=True),
