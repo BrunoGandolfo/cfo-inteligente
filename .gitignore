@@ -80,3 +80,9 @@ informe_*.md
 clasificacion_urcdp_log.txt
 rescrape_urcdp_log.txt
 anuario_2019.csv
+
+# Backups y coverage
+*.sql.gz
+*.tar.gz
+.coverage
+backend/.coverage
