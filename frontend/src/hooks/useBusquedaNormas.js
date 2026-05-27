@@ -38,29 +38,29 @@ export function useBusquedaNormas() {
     let active = true
 
     const bootstrap = async () => {
-      try {
-        setLoadingNorma(true)
-        const [norma, suggestions] = await Promise.all([
-          cargarNorma(NORMA_DESTACADA_ID),
-          obtenerSugerenciasNormas(''),
-        ])
+      setLoadingNorma(true)
 
-        if (!active) {
-          return
-        }
+      // Sugerencias iniciales y norma destacada se cargan independientemente:
+      // si la destacada no existe en el backend (404), no debe romper la página.
+      const [normaResult, sugerenciasResult] = await Promise.allSettled([
+        cargarNorma(NORMA_DESTACADA_ID),
+        obtenerSugerenciasNormas(''),
+      ])
 
-        setNormaSeleccionada(norma)
-        setArticuloSeleccionadoId(norma.articulos[0]?.id ?? null)
-        setSugerencias(suggestions)
-      } catch (nextError) {
-        if (active) {
-          setError(nextError.message || 'No se pudo cargar la normativa destacada')
-        }
-      } finally {
-        if (active) {
-          setLoadingNorma(false)
-        }
+      if (!active) {
+        return
       }
+
+      if (normaResult.status === 'fulfilled' && normaResult.value) {
+        setNormaSeleccionada(normaResult.value)
+        setArticuloSeleccionadoId(normaResult.value.articulos?.[0]?.id ?? null)
+      }
+
+      if (sugerenciasResult.status === 'fulfilled') {
+        setSugerencias(sugerenciasResult.value)
+      }
+
+      setLoadingNorma(false)
     }
 
     bootstrap()
@@ -191,13 +191,20 @@ export function useBusquedaNormas() {
     setTotal(0)
     setError(null)
     setHasSearched(false)
-    const [norma, suggestions] = await Promise.all([
+    const [normaResult, sugerenciasResult] = await Promise.allSettled([
       cargarNorma(NORMA_DESTACADA_ID),
       obtenerSugerenciasNormas(''),
     ])
-    setNormaSeleccionada(norma)
-    setArticuloSeleccionadoId(norma.articulos[0]?.id ?? null)
-    setSugerencias(suggestions)
+    if (normaResult.status === 'fulfilled' && normaResult.value) {
+      setNormaSeleccionada(normaResult.value)
+      setArticuloSeleccionadoId(normaResult.value.articulos?.[0]?.id ?? null)
+    } else {
+      setNormaSeleccionada(null)
+      setArticuloSeleccionadoId(null)
+    }
+    if (sugerenciasResult.status === 'fulfilled') {
+      setSugerencias(sugerenciasResult.value)
+    }
   }, [cargarNorma])
 
   const stats = useMemo(
