@@ -2,7 +2,7 @@
 Orquestador RAG jurídico — conecta retrieval, prompt y LLM local.
 
 Flujo:
-1. ``clasificar_consulta`` — modelo liviano (qwen3.5:4b) decide tipo/corpus.
+1. ``clasificar_consulta`` — modelo liviano (qwen3.5:9b) decide tipo/corpus.
 2. ``buscar_hibrido`` (urcdp_rag_service) — recupera top-k docs por RRF.
 3. ``preparar_contexto`` (urcdp_rag_service) — arma el contexto textual.
 4. ``generar_respuesta`` — LLM grande (qwen3.6:27b o llama-70b vía vLLM).
@@ -35,11 +35,11 @@ OLLAMA_API_KEY = "ollama"
 VLLM_BASE_URL = "http://100.71.155.25:8000/v1"
 VLLM_API_KEY = "atlas-vllm-2026"
 
-MODELO_ROUTER = "qwen3.5:4b"
+MODELO_ROUTER = "gemma4"
 MODELO_GENERACION_DEFAULT = "qwen3.6:27b"
 MODELO_VLLM = "casperhansen/llama-3.3-70b-instruct-awq"
 
-TIMEOUT_ROUTER_S = 10
+TIMEOUT_ROUTER_S = 30
 TIMEOUT_INFORME_S = 120
 TIMEOUT_REPREGUNTA_S = 30
 TIMEOUT_HEALTH_S = 3
@@ -364,7 +364,7 @@ async def ejecutar_rag(
 
     t0 = time.perf_counter()
 
-    # Paso 1: clasificar la consulta. El clasificador (qwen3.5:4b) reformula la
+    # Paso 1: clasificar la consulta. El clasificador (qwen3.5:9b) reformula la
     # pregunta del abogado en queries cortas optimizadas para FTS. Internamente
     # ya maneja timeout (10s) y errores devolviendo un default con queries=[consulta]
     # — aún así envolvemos la llamada por defensa para que ningún fallo del
