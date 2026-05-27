@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Home, FileText, Settings, Sparkles, Lock, Users, HelpCircle, BarChart3, Scale, Briefcase, Shield, Calculator } from 'lucide-react';
+import { Home, FileText, Settings, Sparkles, Lock, Users, HelpCircle, BarChart3, Scale, Briefcase, Shield, Calculator, BookOpen } from 'lucide-react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import ChangePasswordModal from '../auth/ChangePasswordModal';
 import AdminUsersModal from '../admin/AdminUsersModal';
-import { USUARIOS_ACCESO_EXPEDIENTES_CASOS, USUARIOS_ACCESO_ALA, USUARIOS_ACCESO_NOTARIAL, USUARIOS_ACCESO_OPERACIONES_CONTABLE, USUARIOS_ACCESO_CONTABLE } from '../../utils/accessControl';
+import { USUARIOS_ACCESO_EXPEDIENTES_CASOS, USUARIOS_ACCESO_ALA, USUARIOS_ACCESO_NOTARIAL, USUARIOS_ACCESO_OPERACIONES_CONTABLE, USUARIOS_ACCESO_CONTABLE, USUARIOS_ACCESO_JURISPRUDENCIA } from '../../utils/accessControl';
 
-export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSoporteToggle, onDashboardToggle, onIndicadoresToggle, onExpedientesToggle, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle }) {
+export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSoporteToggle, onDashboardToggle, onIndicadoresToggle, onExpedientesToggle, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle, onNormativaToggle, onJurisprudenciaToggle }) {
   // Verificar si el usuario es socio
   const esSocio = localStorage.getItem('esSocio') === 'true';
   const userEmail = localStorage.getItem('userEmail') || '';
@@ -15,6 +15,7 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
   const veNotarial = esSocio || USUARIOS_ACCESO_NOTARIAL.includes(userEmail.toLowerCase());
   const veOperacionesContable = USUARIOS_ACCESO_OPERACIONES_CONTABLE.includes(userEmail.toLowerCase());
   const veContable = esSocio || USUARIOS_ACCESO_CONTABLE.includes(userEmail.toLowerCase());
+  const veJurisprudencia = esSocio || USUARIOS_ACCESO_JURISPRUDENCIA.includes(userEmail.toLowerCase());
   
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showAdminModal, setShowAdminModal] = useState(false);
@@ -27,6 +28,8 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
     { key: 'ALA', icon: Shield, label: 'ALA', action: onALAToggle },
     { key: 'Contable', icon: Calculator, label: 'Contable', action: onContableToggle },
     { key: 'Casos', icon: Briefcase, label: 'Casos', action: onCasosToggle },
+    { key: 'Normativa', icon: BookOpen, label: 'Normativa', action: onNormativaToggle },
+    { key: 'Jurisprudencia', icon: Scale, label: 'Jurisprudencia', action: onJurisprudenciaToggle },
     { key: 'Operaciones', icon: FileText, label: 'Operaciones', action: onOpsToggle },
     { key: 'CFO AI', icon: Sparkles, label: 'CFO AI', action: onChatToggle, highlight: true },
     { key: 'Indicadores', icon: BarChart3, label: 'Indicadores', action: onIndicadoresToggle },
@@ -51,6 +54,10 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
         if (item.key === 'Contable') {
           return veContable;
         }
+        // Normativa y Jurisprudencia: si es socio o está en USUARIOS_ACCESO_JURISPRUDENCIA
+        if (item.key === 'Normativa' || item.key === 'Jurisprudencia') {
+          return veJurisprudencia;
+        }
         // Resto: visible para socios
         return true;
       })
@@ -61,7 +68,8 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
           ...(veALa ? ['ALA'] : []),
           ...(veNotarial ? ['Notarial'] : []),
           ...(veOperacionesContable ? ['Operaciones'] : []),
-          ...(veContable ? ['Contable'] : [])
+          ...(veContable ? ['Contable'] : []),
+          ...(veJurisprudencia ? ['Normativa', 'Jurisprudencia'] : [])
         ];
         const visibleKeys = [...baseKeys, ...extraKeys];
         return allItems.filter(item => visibleKeys.includes(item.key));
@@ -158,5 +166,7 @@ Sidebar.propTypes = {
   onNotarialToggle: PropTypes.func,
   onALAToggle: PropTypes.func,
   onContableToggle: PropTypes.func,
+  onNormativaToggle: PropTypes.func,
+  onJurisprudenciaToggle: PropTypes.func,
 };
 export default Sidebar;

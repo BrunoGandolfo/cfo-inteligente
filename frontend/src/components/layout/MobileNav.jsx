@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { X, Home, FileText, Sparkles, Lock, Users, LogOut, HelpCircle, BarChart3, Scale, Briefcase, Shield, Calculator } from 'lucide-react';
+import { X, Home, FileText, Sparkles, Lock, Users, LogOut, HelpCircle, BarChart3, Scale, Briefcase, Shield, Calculator, BookOpen } from 'lucide-react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'framer-motion';
 import ChangePasswordModal from '../auth/ChangePasswordModal';
 import AdminUsersModal from '../admin/AdminUsersModal';
 import toast from 'react-hot-toast';
-import { USUARIOS_ACCESO_EXPEDIENTES_CASOS, USUARIOS_ACCESO_ALA, USUARIOS_ACCESO_NOTARIAL, USUARIOS_ACCESO_OPERACIONES_CONTABLE, USUARIOS_ACCESO_CONTABLE } from '../../utils/accessControl';
+import { USUARIOS_ACCESO_EXPEDIENTES_CASOS, USUARIOS_ACCESO_ALA, USUARIOS_ACCESO_NOTARIAL, USUARIOS_ACCESO_OPERACIONES_CONTABLE, USUARIOS_ACCESO_CONTABLE, USUARIOS_ACCESO_JURISPRUDENCIA } from '../../utils/accessControl';
 
-export function MobileNav({ isOpen, onClose, onChatToggle, onOpsToggle, onSoporteToggle, onIndicadoresToggle, onExpedientesToggle, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle, onDashboardToggle }) {
+export function MobileNav({ isOpen, onClose, onChatToggle, onOpsToggle, onSoporteToggle, onIndicadoresToggle, onExpedientesToggle, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle, onNormativaToggle, onJurisprudenciaToggle, onDashboardToggle }) {
   const esSocio = localStorage.getItem('esSocio') === 'true';
   const userName = localStorage.getItem('userName') || 'Usuario';
   const userEmail = localStorage.getItem('userEmail') || '';
@@ -17,6 +17,7 @@ export function MobileNav({ isOpen, onClose, onChatToggle, onOpsToggle, onSoport
   const veNotarial = esSocio || USUARIOS_ACCESO_NOTARIAL.includes(userEmail.toLowerCase());
   const veOperacionesContable = USUARIOS_ACCESO_OPERACIONES_CONTABLE.includes(userEmail.toLowerCase());
   const veContable = esSocio || USUARIOS_ACCESO_CONTABLE.includes(userEmail.toLowerCase());
+  const veJurisprudencia = esSocio || USUARIOS_ACCESO_JURISPRUDENCIA.includes(userEmail.toLowerCase());
   
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showAdminModal, setShowAdminModal] = useState(false);
@@ -29,6 +30,8 @@ export function MobileNav({ isOpen, onClose, onChatToggle, onOpsToggle, onSoport
     { key: 'ALA', icon: Shield, label: 'ALA', action: () => { onALAToggle?.(); onClose(); } },
     { key: 'Contable', icon: Calculator, label: 'Contable', action: () => { onContableToggle?.(); onClose(); } },
     { key: 'Casos', icon: Briefcase, label: 'Casos', action: () => { onCasosToggle?.(); onClose(); } },
+    { key: 'Normativa', icon: BookOpen, label: 'Normativa', action: () => { onNormativaToggle?.(); onClose(); } },
+    { key: 'Jurisprudencia', icon: Scale, label: 'Jurisprudencia', action: () => { onJurisprudenciaToggle?.(); onClose(); } },
     { key: 'Operaciones', icon: FileText, label: 'Operaciones', action: () => { onOpsToggle?.(); onClose(); } },
     { key: 'CFO AI', icon: Sparkles, label: 'CFO AI', action: () => { onChatToggle?.(); onClose(); }, highlight: true },
     { key: 'Indicadores', icon: BarChart3, label: 'Indicadores', action: () => { onIndicadoresToggle?.(); onClose(); }, indicadorItem: true },
@@ -52,6 +55,10 @@ export function MobileNav({ isOpen, onClose, onChatToggle, onOpsToggle, onSoport
         if (item.key === 'Contable') {
           return veContable;
         }
+        // Normativa y Jurisprudencia: si es socio o está en USUARIOS_ACCESO_JURISPRUDENCIA
+        if (item.key === 'Normativa' || item.key === 'Jurisprudencia') {
+          return veJurisprudencia;
+        }
         // Resto: visible para socios
         return true;
       })
@@ -62,7 +69,8 @@ export function MobileNav({ isOpen, onClose, onChatToggle, onOpsToggle, onSoport
           ...(veALa ? ['ALA'] : []),
           ...(veNotarial ? ['Notarial'] : []),
           ...(veOperacionesContable ? ['Operaciones'] : []),
-          ...(veContable ? ['Contable'] : [])
+          ...(veContable ? ['Contable'] : []),
+          ...(veJurisprudencia ? ['Normativa', 'Jurisprudencia'] : [])
         ];
         const visibleKeys = [...baseKeys, ...extraKeys];
         return allItems.filter(item => visibleKeys.includes(item.key));
@@ -202,6 +210,8 @@ MobileNav.propTypes = {
   onNotarialToggle: PropTypes.func,
   onALAToggle: PropTypes.func,
   onContableToggle: PropTypes.func,
+  onNormativaToggle: PropTypes.func,
+  onJurisprudenciaToggle: PropTypes.func,
   onDashboardToggle: PropTypes.func,
 };
 

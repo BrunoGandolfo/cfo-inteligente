@@ -8,7 +8,7 @@ import ChatPanel from '../chat/ChatPanel';
 import OperationsPanel from '../operations/OperationsPanel';
 import MobileNav from './MobileNav';
 
-export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle }) {
+export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle, onNormativaToggle, onJurisprudenciaToggle }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [opsOpen, setOpsOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -28,6 +28,8 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
                 currentPage === 'contable' ? 'Contable' :
                 currentPage === 'expedientes' ? 'Expedientes' :
                 currentPage === 'casos' ? 'Casos' :
+                currentPage === 'normativa' ? 'Normativa' :
+                currentPage === 'jurisprudencia' ? 'Jurisprudencia' :
                 'Dashboard'
               }
               onChatToggle={() => setChatOpen(!chatOpen)}
@@ -40,6 +42,8 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
               onNotarialToggle={onNotarialToggle}
               onALAToggle={onALAToggle}
               onContableToggle={onContableToggle}
+              onNormativaToggle={onNormativaToggle}
+              onJurisprudenciaToggle={onJurisprudenciaToggle}
             />
             <main className="flex-1 p-4 lg:p-6 overflow-y-auto">
               <div className="max-w-[1100px] mx-auto w-full">{children}</div>
@@ -61,6 +65,8 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
               onNotarialToggle={() => { setMobileNavOpen(false); onNotarialToggle?.(); }}
               onALAToggle={() => { setMobileNavOpen(false); onALAToggle?.(); }}
               onContableToggle={() => { setMobileNavOpen(false); onContableToggle?.(); }}
+              onNormativaToggle={() => { setMobileNavOpen(false); onNormativaToggle?.(); }}
+              onJurisprudenciaToggle={() => { setMobileNavOpen(false); onJurisprudenciaToggle?.(); }}
               onDashboardToggle={() => { setMobileNavOpen(false); onNavigate?.('dashboard'); }}
             />
           </div>
@@ -76,6 +82,8 @@ Layout.propTypes = {
   onCasosToggle: PropTypes.func,
   onNotarialToggle: PropTypes.func,
   onALAToggle: PropTypes.func,
-  onContableToggle: PropTypes.func
+  onContableToggle: PropTypes.func,
+  onNormativaToggle: PropTypes.func,
+  onJurisprudenciaToggle: PropTypes.func
 };
 export default Layout;

@@ -14,6 +14,8 @@ const Contratos = lazy(() => import('./pages/Contratos'));
 const Casos = lazy(() => import('./pages/Casos'));
 const ALA = lazy(() => import('./pages/ALA'));
 const Contable = lazy(() => import('./pages/Contable'));
+const Normativa = lazy(() => import('./pages/Normativa'));
+const Jurisprudencia = lazy(() => import('./pages/Jurisprudencia'));
 
 function PageLoader({ message = 'Cargando módulo...', fullscreen = false }) {
   return (
@@ -129,6 +131,10 @@ function App() {
         return <ALA />;
       case 'contable':
         return <Contable />;
+      case 'normativa':
+        return <Normativa />;
+      case 'jurisprudencia':
+        return <Jurisprudencia />;
       case 'casos':
         return <Casos />;
       case 'soporte':
@@ -165,13 +171,15 @@ function App() {
       ) : (
         <>
           <Suspense fallback={<PageLoader message="Cargando interfaz..." fullscreen />}>
-            <Layout 
-              onNavigate={setCurrentPage} 
+            <Layout
+              onNavigate={setCurrentPage}
               currentPage={currentPage}
               onNotarialToggle={() => setCurrentPage('notarial')}
               onALAToggle={() => setCurrentPage('ala')}
               onContableToggle={() => setCurrentPage('contable')}
               onCasosToggle={() => setCurrentPage('casos')}
+              onNormativaToggle={() => setCurrentPage('normativa')}
+              onJurisprudenciaToggle={() => setCurrentPage('jurisprudencia')}
             >
               <Suspense fallback={<PageLoader message="Cargando página..." />}>
                 {renderContent()}
