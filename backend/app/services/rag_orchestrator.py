@@ -134,7 +134,11 @@ async def _chat_completions(
         ) from exc
 
     try:
-        return data["choices"][0]["message"]["content"]
+        msg = data["choices"][0]["message"]
+        # Fallback defensivo: si `content` viene vacío/None (caso típico de
+        # Qwen thinking mode cuando /no_think no surtió efecto), tomamos el
+        # `reasoning` como respaldo para no perder la respuesta.
+        return msg.get("content") or msg.get("reasoning", "")
     except (KeyError, IndexError, TypeError) as exc:
         raise RAGError(
             "Respuesta del LLM con formato inesperado (sin choices[0].message.content).",
@@ -341,7 +345,11 @@ async def generar_respuesta(
 
     messages = [
         {"role": "system", "content": system_content},
-        {"role": "user", "content": consulta},
+        # /no_think: directiva oficial de Qwen 3.x para desactivar el thinking
+        # mode (que enviaría toda la respuesta al campo `reasoning` en vez de
+        # `content`). El system prompt URCDP nuevo es lo bastante complejo
+        # como para activarlo en algunos modelos.
+        {"role": "user", "content": consulta + "\n\n/no_think"},
     ]
 
     es_informe = (tipo or "informe").lower() == "informe"
