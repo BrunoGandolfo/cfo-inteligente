@@ -17,6 +17,7 @@ const Contable = lazy(() => import('./pages/Contable'));
 const Normativa = lazy(() => import('./pages/Normativa'));
 const Jurisprudencia = lazy(() => import('./pages/Jurisprudencia'));
 const URCDP = lazy(() => import('./pages/URCDP'));
+const InvestigacionJuridica = lazy(() => import('./pages/InvestigacionJuridica'));
 
 function PageLoader({ message = 'Cargando módulo...', fullscreen = false }) {
   return (
@@ -139,6 +140,8 @@ function App() {
         return <Jurisprudencia />;
       case 'urcdp':
         return <URCDP />;
+      case 'investigacion-juridica':
+        return <InvestigacionJuridica />;
       case 'casos':
         return <Casos />;
       case 'soporte':

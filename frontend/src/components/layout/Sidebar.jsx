@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Home, FileText, Settings, Sparkles, Lock, Users, HelpCircle, BarChart3, Scale, Briefcase, Shield, Calculator, BookOpen } from 'lucide-react';
+import { Home, FileText, Settings, Sparkles, Lock, Users, HelpCircle, BarChart3, Scale, Briefcase, Shield, Calculator, BookOpen, Search } from 'lucide-react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import ChangePasswordModal from '../auth/ChangePasswordModal';
 import AdminUsersModal from '../admin/AdminUsersModal';
 import { USUARIOS_ACCESO_EXPEDIENTES_CASOS, USUARIOS_ACCESO_ALA, USUARIOS_ACCESO_NOTARIAL, USUARIOS_ACCESO_OPERACIONES_CONTABLE, USUARIOS_ACCESO_CONTABLE, USUARIOS_ACCESO_JURISPRUDENCIA } from '../../utils/accessControl';
 
-export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSoporteToggle, onDashboardToggle, onIndicadoresToggle, onExpedientesToggle, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle, onNormativaToggle, onJurisprudenciaToggle, onURCDPToggle }) {
+export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSoporteToggle, onDashboardToggle, onIndicadoresToggle, onExpedientesToggle, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle, onNormativaToggle, onJurisprudenciaToggle, onURCDPToggle, onInvestigacionToggle }) {
   // Verificar si el usuario es socio
   const esSocio = localStorage.getItem('esSocio') === 'true';
   const userEmail = localStorage.getItem('userEmail') || '';
@@ -32,6 +32,7 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
     // { key: 'Normativa', icon: BookOpen, label: 'Normativa', action: onNormativaToggle },
     { key: 'Jurisprudencia', icon: Scale, label: 'Jurisprudencia', action: onJurisprudenciaToggle },
     { key: 'URCDP', icon: Shield, label: 'Protección de Datos', action: onURCDPToggle },
+    { key: 'Investigacion', icon: Search, label: 'Investigación Jurídica', action: onInvestigacionToggle },
     { key: 'Operaciones', icon: FileText, label: 'Operaciones', action: onOpsToggle },
     { key: 'CFO AI', icon: Sparkles, label: 'CFO AI', action: onChatToggle, highlight: true },
     { key: 'Indicadores', icon: BarChart3, label: 'Indicadores', action: onIndicadoresToggle },
@@ -56,8 +57,8 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
         if (item.key === 'Contable') {
           return veContable;
         }
-        // Normativa, Jurisprudencia y URCDP: si es socio o está en USUARIOS_ACCESO_JURISPRUDENCIA
-        if (item.key === 'Normativa' || item.key === 'Jurisprudencia' || item.key === 'URCDP') {
+        // Normativa, Jurisprudencia, URCDP e Investigación: si es socio o está en USUARIOS_ACCESO_JURISPRUDENCIA
+        if (item.key === 'Normativa' || item.key === 'Jurisprudencia' || item.key === 'URCDP' || item.key === 'Investigacion') {
           return veJurisprudencia;
         }
         // Resto: visible para socios
@@ -71,7 +72,7 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
           ...(veNotarial ? ['Notarial'] : []),
           ...(veOperacionesContable ? ['Operaciones'] : []),
           ...(veContable ? ['Contable'] : []),
-          ...(veJurisprudencia ? ['Normativa', 'Jurisprudencia', 'URCDP'] : [])
+          ...(veJurisprudencia ? ['Normativa', 'Jurisprudencia', 'URCDP', 'Investigacion'] : [])
         ];
         const visibleKeys = [...baseKeys, ...extraKeys];
         return allItems.filter(item => visibleKeys.includes(item.key));
@@ -171,5 +172,6 @@ Sidebar.propTypes = {
   onNormativaToggle: PropTypes.func,
   onJurisprudenciaToggle: PropTypes.func,
   onURCDPToggle: PropTypes.func,
+  onInvestigacionToggle: PropTypes.func,
 };
 export default Sidebar;

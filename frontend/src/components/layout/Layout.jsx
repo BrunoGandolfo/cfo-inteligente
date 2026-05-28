@@ -31,6 +31,7 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
                 currentPage === 'normativa' ? 'Normativa' :
                 currentPage === 'jurisprudencia' ? 'Jurisprudencia' :
                 currentPage === 'urcdp' ? 'URCDP' :
+                currentPage === 'investigacion-juridica' ? 'Investigacion' :
                 'Dashboard'
               }
               onChatToggle={() => setChatOpen(!chatOpen)}
@@ -46,6 +47,7 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
               onNormativaToggle={onNormativaToggle}
               onJurisprudenciaToggle={onJurisprudenciaToggle}
               onURCDPToggle={onURCDPToggle}
+              onInvestigacionToggle={() => onNavigate?.('investigacion-juridica')}
             />
             <main className="flex-1 p-4 lg:p-6 overflow-y-auto">
               <div className="max-w-[1100px] mx-auto w-full">{children}</div>
@@ -70,6 +72,7 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
               onNormativaToggle={() => { setMobileNavOpen(false); onNormativaToggle?.(); }}
               onJurisprudenciaToggle={() => { setMobileNavOpen(false); onJurisprudenciaToggle?.(); }}
               onURCDPToggle={() => { setMobileNavOpen(false); onURCDPToggle?.(); }}
+              onInvestigacionToggle={() => { setMobileNavOpen(false); onNavigate?.('investigacion-juridica'); }}
               onDashboardToggle={() => { setMobileNavOpen(false); onNavigate?.('dashboard'); }}
             />
           </div>
