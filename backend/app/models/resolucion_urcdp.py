@@ -10,6 +10,12 @@ from sqlalchemy.dialects.postgresql import UUID
 
 from app.core.database import Base, utc_now
 
+try:
+    from pgvector.sqlalchemy import Vector
+    HAS_PGVECTOR = True
+except ImportError:
+    HAS_PGVECTOR = False
+
 
 class ResolucionURCDP(Base):
     __tablename__ = "resoluciones_urcdp"
@@ -40,6 +46,9 @@ class ResolucionURCDP(Base):
         nullable=False,
     )
     deleted_at = Column(DateTime(timezone=True), nullable=True)
+
+    if HAS_PGVECTOR:
+        embedding = Column(Vector(768), nullable=True)
 
     def __repr__(self):
         return f"<ResolucionURCDP {self.tipo} {self.numero or self.archivo_origen}>"

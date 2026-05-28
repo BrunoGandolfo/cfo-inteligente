@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   db:
-    image: postgres:15
+    image: pgvector/pgvector:pg15
     container_name: cfo_db
     restart: unless-stopped
     environment:
@@ -11,6 +11,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-cfo_inteligente}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-pgvector.sql:/docker-entrypoint-initdb.d/init-pgvector.sql:ro
     ports:
       - "5433:5432"
     healthcheck:

@@ -43,6 +43,7 @@ Thumbs.db
 /data/
 /uploads/
 *.sql
+!docker/init-pgvector.sql
 !alembic/**/*.sql
 backend/chroma_db/
 ANALISIS_FORENSE_PDF_COMPLETO.md
