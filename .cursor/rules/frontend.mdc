@@ -1,0 +1,32 @@
+---
+description: Reglas del frontend React + Vite + Tailwind
+globs: frontend/**/*.{js,jsx}
+---
+
+# Frontend — Reglas
+
+## Stack
+React 19 + Vite 7 + TailwindCSS 3.4 + Recharts + Framer Motion. JavaScript puro (sin TypeScript).
+
+## Navegación
+- Navegación por **estado** (`currentPage` en `App.jsx`), NO React Router con paths.
+- Cambio de página: `setCurrentPage('nombre')`. Mismo patrón para abrir modales.
+
+## Estilos
+- TailwindCSS utility-first con tokens CSS en `src/index.css`.
+- Tema claro/oscuro con clases `dark:` de Tailwind.
+- Componentes UI base en `src/components/ui/`.
+
+## Data fetching
+- `axiosClient` (en `src/services/api/`) para TODAS las llamadas API — ya incluye JWT automático.
+- Lógica de negocio en **custom hooks** (`useExpedientes`, `useCasos`, `useRAG`, etc.) bajo `src/hooks/`.
+- Streaming SSE: usar `fetch` nativo (justificado, no axios).
+
+## Convenciones
+- Componentes: `PascalCase.jsx`.
+- Hooks: `camelCase.js`, prefijo `use`.
+- Lazy imports para páginas pesadas (`const Foo = lazy(() => import('./pages/Foo'))`).
+
+## Dependencias
+- **No instalar paquetes nuevos sin aprobación explícita del usuario.**
+- Antes de proponer una librería, verificar que el problema no se resuelva con lo ya instalado.

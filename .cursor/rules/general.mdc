@@ -1,0 +1,31 @@
+---
+description: Reglas generales del proyecto CFO Inteligente
+alwaysApply: true
+---
+
+# CFO Inteligente — Reglas generales
+
+Plataforma de gestión financiera, contable y jurídica para Conexión Consultora (Uruguay).
+Producción en Railway. Operaciones reales bimoneda + motor jurídico local.
+
+## Ramas
+- `main` → producción Railway. Auto-deploy en push.
+- `local-only` → motor jurídico, corpus legal, scripts de ingesta. **JAMÁS pushear a `main`.**
+
+## Git
+- `git add` SIEMPRE con archivos individuales por nombre. **NUNCA `-A` ni `.`**
+- **NUNCA `git commit` ni `git push` sin orden directa y explícita del usuario.** Reportar diff y esperar OK.
+- Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
+- Un commit = un tema atómico coherente. No mezclar features con refactors.
+- No modificar migraciones Alembic ya aplicadas — crear una nueva.
+
+## Calidad
+- Tests verdes antes de CUALQUIER commit que toque backend.
+- No borrar archivos que no creaste en la sesión. Si aparece algo desconocido, investigar.
+- No leer ni loggear `.env`, API keys, tokens, passwords.
+
+## Comunicación con Bruno
+- Bruno NO lee código — comunicar resultados en lenguaje claro y conciso.
+- Cuando el orquestador delega: la tarea es **PARA VOS**. Pegá el resultado **AQUÍ EN EL CHAT**, no en archivos sueltos.
+- 95% investigación, 5% ejecución. Verificar antes de cambiar.
+- Una tarea a la vez. Aprobación explícita antes de avanzar.

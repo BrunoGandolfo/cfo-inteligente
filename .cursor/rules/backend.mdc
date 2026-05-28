@@ -1,0 +1,37 @@
+---
+description: Reglas del backend FastAPI + PostgreSQL
+globs: backend/**/*.py
+---
+
+# Backend — Reglas
+
+## Stack
+Python 3.11 + FastAPI 0.115 + SQLAlchemy 2.0 (SYNC, no async) + Alembic + PostgreSQL 15 + Pydantic v2.
+
+## Modelo de datos
+- Todos los IDs son `UUID` (PK).
+- Auditoría: `created_at`, `updated_at` en todas las tablas.
+- **Soft delete**: columna `deleted_at`. NUNCA `DELETE FROM`. Filtrar `deleted_at IS NULL` en toda query.
+- Montos: `DECIMAL(15,2)`. Tipo de cambio: `DECIMAL(10,4)`.
+- Para sumar operaciones multi-moneda usar SOLO `total_pesificado` y `total_dolarizado`.
+
+## SQL
+- SQL siempre parametrizado. **NUNCA f-strings ni concatenación** en queries.
+- PostgreSQL agrega → Python calcula → Claude narra. Claude nunca hace aritmética.
+- No modificar migraciones existentes — crear una nueva.
+
+## API
+- Schemas con Pydantic v2.
+- Todo endpoint protegido con `Depends(get_current_user)` excepto `/health` y `/auth/login`.
+- Errores: `HTTPException(status_code=..., detail=...)`.
+- Imports absolutos: `from app.core.database import get_db`.
+- Convención: `snake_case` funciones, `UPPERCASE` enums.
+
+## Servidor Atlas (IA local)
+- Ollama: `http://100.71.155.25:11434` (modelos `gemma4`, `qwen3.6:27b`).
+- vLLM: `http://100.71.155.25:8000` (modelo `llama-3.3-70b-instruct-awq`).
+- Motor jurídico (RAG, embeddings, corpus legal): SOLO en rama `local-only`.
+
+## Tests
+- pytest. Mockear servicios externos: Ollama, vLLM, APIs HTTP, BD de producción.
+- BD de test: `cfo_test` (configurada vía `TEST_DATABASE_URL`).

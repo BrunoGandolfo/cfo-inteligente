@@ -87,3 +87,5 @@ anuario_2019.csv
 *.tar.gz
 .coverage
 backend/.coverage
+!.cursor/rules/
+!.cursor/rules/*.mdc
