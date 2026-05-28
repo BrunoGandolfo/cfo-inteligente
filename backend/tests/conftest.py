@@ -3,7 +3,7 @@ Pytest Configuration - CFO Inteligente
 Fixtures centralizadas con BD de test aislada y rollback automático.
 """
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, Session
 from app.core.config import settings
 from app.core.database import Base
@@ -31,6 +31,10 @@ _TestSessionLocal = sessionmaker(bind=_engine)
 @pytest.fixture(scope="session", autouse=True)
 def crear_tablas():
     """Crea todas las tablas al inicio, las elimina al final."""
+    # Asegurar extensión pgvector en BD de test (requerida por ResolucionUrcdp.embedding)
+    with _engine.connect() as conn:
+        conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        conn.commit()
     Base.metadata.create_all(bind=_engine)
     yield
     Base.metadata.drop_all(bind=_engine)
