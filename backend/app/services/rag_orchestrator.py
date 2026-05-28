@@ -39,10 +39,13 @@ MODELO_ROUTER = "gemma4"
 MODELO_GENERACION_DEFAULT = "qwen3.6:27b"
 MODELO_VLLM = "casperhansen/llama-3.3-70b-instruct-awq"
 
-TIMEOUT_ROUTER_S = 30
+TIMEOUT_ROUTER_S = 15
 TIMEOUT_INFORME_S = 120
 TIMEOUT_REPREGUNTA_S = 30
 TIMEOUT_HEALTH_S = 3
+# Pre-warm: cold start de gemma4 en Ollama puede tardar 15-30s al cargar
+# pesos en VRAM. Best-effort, no afecta el resultado del health check.
+TIMEOUT_PREWARM_S = 30
 
 MAX_TOKENS_INFORME = 4000
 MAX_TOKENS_REPREGUNTA = 1500
@@ -144,12 +147,67 @@ async def _chat_completions(
 # ---------------------------------------------------------------------------
 
 
+# Stopwords aplicadas al fallback sin LLM. Conserva sustantivos y verbos
+# relevantes, descarta interrogativos, auxiliares, artículos y preposiciones.
+_STOPWORDS_FALLBACK = frozenset({
+    "qué", "que", "cómo", "como", "cuál", "cual", "dónde", "donde",
+    "cuándo", "cuando", "por", "ha", "han", "las", "los",
+    "una", "un", "de", "del", "en", "al", "a", "la", "el", "y", "o",
+    "se", "con", "para", "es", "son", "fue", "su", "sus",
+})
+
+
+def _normalizar_palabra(palabra: str) -> str:
+    """Lowercase + strip de signos de puntuación e interrogación habituales."""
+    return palabra.strip().lower().strip("¿?¡!.,;:()[]\"'«»")
+
+
+def _construir_variantes_fallback(consulta: str) -> List[str]:
+    """Genera hasta 3 queries de fallback sin LLM.
+
+    Devuelve la consulta original más:
+      - V1: las primeras 3-4 palabras de contenido (no stopwords).
+      - V2: la consulta sin signos de interrogación ni stopwords.
+
+    Filtra duplicados (case-insensitive) para no inflar la búsqueda con la
+    misma cadena dos veces.
+    """
+    consulta_limpia = consulta.strip()
+    palabras = [p for p in consulta_limpia.split() if p.strip()]
+    normalizadas = [_normalizar_palabra(p) for p in palabras]
+    contenidas = [n for n in normalizadas if n and n not in _STOPWORDS_FALLBACK]
+
+    variante_keywords = " ".join(contenidas[:4])
+    variante_sin_stop = " ".join(contenidas)
+
+    variantes: List[str] = []
+    vistos = set()
+    for candidato in (consulta_limpia, variante_keywords, variante_sin_stop):
+        clave = candidato.strip().lower()
+        if not clave or clave in vistos:
+            continue
+        variantes.append(candidato)
+        vistos.add(clave)
+    return variantes
+
+
+def _default_classification(consulta: str) -> Dict[str, Any]:
+    """Construye el default de clasificación con variantes de fallback."""
+    return {
+        "tipo": "informe",
+        "area": None,
+        "corpus": ["urcdp"],
+        "queries": _construir_variantes_fallback(consulta),
+    }
+
+
 async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
     """Clasifica la consulta usando un modelo liviano.
 
     Espera del LLM un JSON con campos al menos: ``tipo``, ``area``, ``corpus``,
-    ``queries``. Si Ollama no responde o el JSON está mal formado, devuelve un
-    default seguro que apunta al corpus URCDP.
+    ``queries``. Si Ollama no responde, devuelve timeout, o el JSON está mal
+    formado, devuelve un default seguro con la consulta original + 2 variantes
+    sin LLM (multi-query incluso sin clasificador).
 
     Args:
         consulta: pregunta literal del usuario.
@@ -157,17 +215,15 @@ async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
     Returns:
         Dict con claves: ``tipo``, ``area``, ``corpus``, ``queries``.
     """
-    default = {
-        "tipo": "informe",
-        "area": None,
-        "corpus": ["urcdp"],
-        "queries": [consulta],
-    }
+    default = _default_classification(consulta)
 
     try:
         from app.core.legal_prompts import QUERY_CLASSIFIER_PROMPT
     except ImportError:
-        logger.warning("legal_prompts no disponible; usando clasificación default.")
+        logger.warning(
+            "Clasificador fallback (legal_prompts no disponible): %d queries generadas.",
+            len(default["queries"]),
+        )
         return default
 
     messages = [
@@ -175,6 +231,8 @@ async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
         {"role": "user", "content": consulta},
     ]
 
+    # Único intento con timeout corto: gemma4 se asume pre-cargado por el
+    # health check. Si falla, no reintentamos — vamos directo al fallback.
     try:
         raw = await _chat_completions(
             base_url=OLLAMA_BASE_URL,
@@ -187,13 +245,22 @@ async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
             response_format_json=True,
         )
     except RAGError as exc:
-        logger.warning("Clasificador falló (%s); usando default.", exc.mensaje)
+        motivo = "timeout" if "timeout" in exc.mensaje.lower() else "error conexión"
+        logger.warning(
+            "Clasificador fallback (%s): %s — %d queries generadas.",
+            motivo,
+            exc.mensaje,
+            len(default["queries"]),
+        )
         return default
 
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
-        logger.warning("Clasificador devolvió JSON inválido; usando default.")
+        logger.warning(
+            "Clasificador fallback (JSON inválido): %d queries generadas.",
+            len(default["queries"]),
+        )
         return default
 
     # Normalización + merge con defaults para tolerar campos faltantes.
@@ -202,6 +269,14 @@ async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
         resultado["corpus"] = default["corpus"]
     if not isinstance(resultado.get("queries"), list) or not resultado["queries"]:
         resultado["queries"] = default["queries"]
+
+    logger.info(
+        "Clasificador OK: tipo=%s area=%s corpus=%s queries=%d",
+        resultado.get("tipo"),
+        resultado.get("area"),
+        resultado.get("corpus"),
+        len(resultado["queries"]),
+    )
     return resultado
 
 
@@ -501,9 +576,41 @@ async def _ping_openai_compat(base_url: str, api_key: str) -> bool:
         return False
 
 
+async def _prewarm_router() -> None:
+    """Best-effort: dispara un request mínimo a ``MODELO_ROUTER``.
+
+    Fuerza que Ollama cargue gemma4 en VRAM para que la primera consulta real
+    no pague el cold start (15-30s). Cualquier fallo se loguea pero no se
+    propaga — el health check no debe romperse si el modelo aún no está
+    descargado o si el cold start excede ``TIMEOUT_PREWARM_S``.
+    """
+    try:
+        await _chat_completions(
+            base_url=OLLAMA_BASE_URL,
+            api_key=OLLAMA_API_KEY,
+            modelo=MODELO_ROUTER,
+            messages=[{"role": "user", "content": "test"}],
+            max_tokens=1,
+            temperature=0.0,
+            timeout_s=TIMEOUT_PREWARM_S,
+        )
+        logger.info("Pre-warm de %s completado.", MODELO_ROUTER)
+    except Exception as exc:
+        # Captura amplia a propósito: pre-warm no debe afectar al caller.
+        logger.warning("Pre-warm de %s falló (no crítico): %s", MODELO_ROUTER, exc)
+
+
 async def chequear_ollama() -> bool:
-    """True si el servidor Ollama responde al endpoint /models."""
-    return await _ping_openai_compat(OLLAMA_BASE_URL, OLLAMA_API_KEY)
+    """True si el servidor Ollama responde al endpoint /models.
+
+    Además dispara un pre-warm de ``MODELO_ROUTER`` (max_tokens=1) para
+    forzar la carga en VRAM. El pre-warm es best-effort: si falla, sólo se
+    loguea — el booleano devuelto depende exclusivamente del ping a /models.
+    """
+    ok = await _ping_openai_compat(OLLAMA_BASE_URL, OLLAMA_API_KEY)
+    if ok:
+        await _prewarm_router()
+    return ok
 
 
 async def chequear_vllm() -> bool:

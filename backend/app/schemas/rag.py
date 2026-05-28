@@ -6,7 +6,7 @@ corpus jurídico (URCDP / leyes / sentencias) y genera una respuesta con citas
 usando un LLM local (Ollama / vLLM).
 """
 
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -33,11 +33,29 @@ class ConsultaRAG(BaseModel):
 
 
 class DocumentoRecuperado(BaseModel):
-    """Documento recuperado por la fase de retrieval, incluido como cita."""
+    """Documento recuperado por la fase de retrieval, incluido como cita.
+
+    Notas sobre tipos:
+      - ``numero`` es ``str`` porque en ``resoluciones_urcdp.numero`` viene
+        con formato compuesto tipo "12/018/2018", no es un entero. Antes era
+        ``int`` y caía siempre a None por la coerción fallida.
+        TODO(rag_orchestrator): la coerción ``int(numero_raw)`` en
+        ``backend/app/services/rag_orchestrator.py`` línea ~311 ya no aplica
+        y debe limpiarse cuando se toque ese archivo (otro agente lo está
+        modificando ahora).
+      - ``anio`` acepta ``int`` o ``str`` para tolerar ambas representaciones
+        del retrieval; el modelo SQL lo guarda como ``Integer``.
+      - ``fecha`` se serializa como string (formato ISO 'YYYY-MM-DD') para no
+        forzar parsing en el cliente. La columna en BD es ``Date``.
+      - ``extracto`` (no ``texto_extracto``) sigue siendo el nombre del campo
+        que el orchestrator pobla con los primeros ~500 chars de
+        ``texto_completo``.
+    """
 
     id: str
-    numero: Optional[int] = None
-    anio: Optional[int] = None
+    numero: Optional[str] = None
+    anio: Optional[Union[int, str]] = None
+    fecha: Optional[str] = None
     tema: Optional[str] = None
     resultado: Optional[str] = None
     score_rrf: float = Field(..., description="Score de Reciprocal Rank Fusion.")
