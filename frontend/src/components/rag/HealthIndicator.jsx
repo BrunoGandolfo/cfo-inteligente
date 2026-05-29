@@ -55,7 +55,7 @@ Servicio.propTypes = {
 
 /**
  * Indicador compacto del estado del sistema RAG.
- * health: { bd, ollama, vllm, status } | null
+ * health: { bd, ollama, status } | null
  */
 function HealthIndicator({ health }) {
   const statusKey = (health?.status || 'unknown').toLowerCase();
@@ -75,7 +75,6 @@ function HealthIndicator({ health }) {
       <div className="flex items-center gap-2.5">
         <Servicio label="BD" value={health?.bd} />
         <Servicio label="Ollama" value={health?.ollama} />
-        <Servicio label="vLLM" value={health?.vllm} />
       </div>
     </div>
   );
@@ -85,7 +84,6 @@ HealthIndicator.propTypes = {
   health: PropTypes.shape({
     bd: PropTypes.bool,
     ollama: PropTypes.bool,
-    vllm: PropTypes.bool,
     status: PropTypes.string,
   }),
 };

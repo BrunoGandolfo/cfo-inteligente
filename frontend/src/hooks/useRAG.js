@@ -2,7 +2,7 @@
  * Hook para módulo de investigación jurídica (RAG).
  *
  * Backend: POST /api/rag/consultar (~50s informe, ~15s repregunta).
- *          GET  /api/rag/health    (verifica Ollama/vLLM/BD en Atlas).
+ *          GET  /api/rag/health    (verifica Ollama/BD en Atlas).
  *
  * Comportamiento clave:
  *  - Health-check automático al montar.
@@ -64,14 +64,13 @@ export function useRAG() {
       setHealth({
         bd: Boolean(data?.bd),
         ollama: Boolean(data?.ollama),
-        vllm: Boolean(data?.vllm),
         status: data?.status ?? 'offline',
       });
       return data;
     } catch {
       // Health falla → marcamos offline pero no rompemos la UI ni toasteamos:
       // la página puede decidir mostrar un badge sin interrumpir al usuario.
-      setHealth({ bd: false, ollama: false, vllm: false, status: 'offline' });
+      setHealth({ bd: false, ollama: false, status: 'offline' });
       return null;
     }
   }, []);
