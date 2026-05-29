@@ -47,7 +47,7 @@ TIMEOUT_HEALTH_S = 3
 TIMEOUT_PREWARM_S = 30
 
 MAX_TOKENS_INFORME = 4000
-MAX_TOKENS_REPREGUNTA = 1500
+MAX_TOKENS_REPREGUNTA = 3000
 TEMPERATURE = 0.3
 
 
@@ -103,7 +103,7 @@ def _strip_thinking(text: str) -> str:
 # Mapeo de keywords a temas de la BD resoluciones_urcdp.
 # Se evalúa en orden; el primero que matchee gana.
 _TEMA_KEYWORDS: list[tuple[str, list[str]]] = [
-    ("cobranza", ["cobranza", "cobranzas", "cobro", "cobros", "moroso", "morosos", "deuda impaga"]),
+    ("cobranza", ["cobranza", "cobranzas", "cobro", "cobros", "moroso", "morosos", "deuda impaga", "deuda", "deudas", "deudor", "deudora", "acreedor", "intimación", "intimacion"]),
     ("videovigilancia", ["videovigilancia", "cámara", "cámaras de seguridad", "video vigilancia"]),
     ("marketing", ["marketing", "spam", "publicidad", "correo no solicitado", "email marketing"]),
     ("salud", ["salud", "médico", "historia clínica", "paciente", "datos de salud"]),
