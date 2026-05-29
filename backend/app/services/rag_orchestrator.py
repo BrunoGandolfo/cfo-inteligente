@@ -92,9 +92,9 @@ def _strip_thinking(text: str) -> str:
     if not has_thinking:
         return text
 
-    # Buscar el inicio de la respuesta real: primer heading numerado
-    # o "Resumen ejecutivo" o sección con ##
-    match = re.search(
+    # Buscar TODAS las ocurrencias del inicio del informe jurídico
+    # y usar la ÚLTIMA (la real siempre viene después del thinking)
+    patron = re.compile(
         r'(?:^|\n)\s*(?:'
         r'(?:1[\.\)]\s*[Rr]esumen)|'
         r'(?:\*\*1[\.\)]\s*[Rr]esumen)|'
@@ -102,11 +102,13 @@ def _strip_thinking(text: str) -> str:
         r'(?:\*\*[Rr]esumen\s+ejecutivo)|'
         r'(?:#{1,3}\s*(?:1[\.\)]?\s*)?[Rr]esumen)'
         r')',
-        text,
         re.IGNORECASE,
     )
-    if match:
-        return text[match.start():].strip()
+    matches = list(patron.finditer(text))
+    if matches:
+        # Usar la ÚLTIMA ocurrencia — la respuesta real siempre viene al final
+        last_match = matches[-1]
+        return text[last_match.start():].strip()
 
     # Si no encontramos un heading claro, buscar doble newline después
     # de al menos 200 chars (el thinking suele ser largo)
