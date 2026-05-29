@@ -465,9 +465,17 @@ async def ejecutar_rag(
         classification = {"queries": [consulta]}
 
     queries_raw = classification.get("queries") if isinstance(classification, dict) else None
+    tema_filtro = classification.get("area") if isinstance(classification, dict) else None
+    if isinstance(tema_filtro, str):
+        tema_filtro = tema_filtro.strip()
+        if not tema_filtro or tema_filtro.lower() in ("general", "otro", ""):
+            tema_filtro = None
+    else:
+        tema_filtro = None
     queries: List[str] = [
         q.strip() for q in (queries_raw or []) if isinstance(q, str) and q.strip()
     ]
+    logger.info("RAG tema_filtro: %s", tema_filtro)
     logger.info("RAG queries clasificadas: %s", queries or [consulta])
 
     # Si el clasificador no devolvió queries o devolvió solamente la consulta
@@ -478,13 +486,15 @@ async def ejecutar_rag(
     try:
         if es_fallback:
             documentos_raw: List[Dict[str, Any]] = await buscar_hibrido(
-                query=consulta, db=db, top_k=8
+                query=consulta, db=db, top_k=12, tema=tema_filtro
             )
         else:
             por_id: Dict[str, Dict[str, Any]] = {}
             for sub_query in queries:
                 try:
-                    parciales = await buscar_hibrido(query=sub_query, db=db, top_k=5)
+                    parciales = await buscar_hibrido(
+                        query=sub_query, db=db, top_k=8, tema=tema_filtro
+                    )
                 except Exception as exc:
                     logger.warning(
                         "buscar_hibrido falló para sub-query %r: %s",
@@ -504,7 +514,7 @@ async def ejecutar_rag(
                 por_id.values(),
                 key=lambda d: float(d.get("score_rrf") or 0.0),
                 reverse=True,
-            )[:8]
+            )[:15]
     except Exception as exc:
         logger.exception("Error en buscar_hibrido")
         raise RAGError(f"Falló la búsqueda de documentos: {exc}", status_code=500) from exc
