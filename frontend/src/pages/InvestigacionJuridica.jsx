@@ -72,7 +72,7 @@ function InvestigacionJuridica() {
 
   const handleConsultar = () => {
     if (!puedeConsultar) return;
-    consultar({ consulta: consulta.trim(), tipo, modelo });
+    consultar(consulta.trim(), { tipo, modelo });
   };
 
   const handleLimpiar = () => {
