@@ -140,6 +140,7 @@ _SQL_FTS = text(
         ) AS rank
     FROM resoluciones_urcdp
     WHERE deleted_at IS NULL
+      AND (:tema IS NULL OR tema = :tema)
       AND to_tsvector('spanish', coalesce(texto_completo, ''))
           @@ websearch_to_tsquery('spanish', :q)
     ORDER BY rank DESC
@@ -161,6 +162,7 @@ _SQL_VECTOR = text(
         1 - (embedding <=> CAST(:q_vec AS vector)) AS similarity
     FROM resoluciones_urcdp
     WHERE deleted_at IS NULL
+      AND (:tema IS NULL OR tema = :tema)
       AND embedding IS NOT NULL
     ORDER BY embedding <=> CAST(:q_vec AS vector)
     LIMIT :lim
@@ -173,10 +175,10 @@ def _vector_literal(emb: List[float]) -> str:
     return "[" + ",".join(f"{x:.7f}" for x in emb) + "]"
 
 
-def _ejecutar_fts(db: Session, query: str) -> List[Dict[str, Any]]:
+def _ejecutar_fts(db: Session, query: str, tema: Optional[str] = None) -> List[Dict[str, Any]]:
     """Ejecuta la query FTS y devuelve filas como dicts. Nunca propaga excepción."""
     try:
-        rows = db.execute(_SQL_FTS, {"q": query, "lim": FTS_LIMIT}).mappings().all()
+        rows = db.execute(_SQL_FTS, {"q": query, "lim": FTS_LIMIT, "tema": tema}).mappings().all()
         return [dict(r) for r in rows]
     except Exception as exc:
         logger.exception("Error en query FTS URCDP: %s", exc)
@@ -187,12 +189,12 @@ def _ejecutar_fts(db: Session, query: str) -> List[Dict[str, Any]]:
         return []
 
 
-def _ejecutar_vector(db: Session, embedding: List[float]) -> List[Dict[str, Any]]:
+def _ejecutar_vector(db: Session, embedding: List[float], tema: Optional[str] = None) -> List[Dict[str, Any]]:
     """Ejecuta la query de similitud por embedding. Nunca propaga excepción."""
     try:
         rows = db.execute(
             _SQL_VECTOR,
-            {"q_vec": _vector_literal(embedding), "lim": VECTOR_LIMIT},
+            {"q_vec": _vector_literal(embedding), "lim": VECTOR_LIMIT, "tema": tema},
         ).mappings().all()
         return [dict(r) for r in rows]
     except Exception as exc:
@@ -259,7 +261,7 @@ def _fusionar_rrf(
     return salida
 
 
-async def buscar_hibrido(query: str, db: Session, top_k: int = 8) -> List[Dict[str, Any]]:
+async def buscar_hibrido(query: str, db: Session, top_k: int = 8, tema: Optional[str] = None) -> List[Dict[str, Any]]:
     """
     Retriever híbrido: FTS + similitud coseno fusionados con RRF.
 
@@ -272,6 +274,7 @@ async def buscar_hibrido(query: str, db: Session, top_k: int = 8) -> List[Dict[s
         query: Texto del usuario en lenguaje natural.
         db: Sesión SQLAlchemy SYNC (se usa con `asyncio.to_thread`).
         top_k: cantidad de documentos a devolver (default 8).
+        tema: filtro opcional por tema exacto de resolución; `None` busca en todo el corpus.
 
     Returns:
         Lista de hasta `top_k` dicts con las claves:
@@ -285,7 +288,7 @@ async def buscar_hibrido(query: str, db: Session, top_k: int = 8) -> List[Dict[s
     q_limpio = query.strip()
 
     # Lanzar en paralelo: HTTP a Ollama + query FTS a BD (la BD corre en thread).
-    fts_task = asyncio.create_task(asyncio.to_thread(_ejecutar_fts, db, q_limpio))
+    fts_task = asyncio.create_task(asyncio.to_thread(_ejecutar_fts, db, q_limpio, tema))
     emb_task = asyncio.create_task(generar_embedding(q_limpio))
 
     try:
@@ -304,7 +307,7 @@ async def buscar_hibrido(query: str, db: Session, top_k: int = 8) -> List[Dict[s
             logger.exception("FTS task raised: %s", exc)
             filas_fts = []
         try:
-            filas_vec = await asyncio.to_thread(_ejecutar_vector, db, embedding)
+            filas_vec = await asyncio.to_thread(_ejecutar_vector, db, embedding, tema)
         except Exception as exc:
             logger.exception("Vector task raised: %s", exc)
             filas_vec = []
