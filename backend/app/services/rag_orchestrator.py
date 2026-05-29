@@ -389,11 +389,14 @@ def _to_documento(doc: Dict[str, Any]) -> DocumentoRecuperado:
     El extracto se computa desde ``texto_completo`` o ``extracto`` si vienen.
     """
     texto_base = doc.get("extracto") or doc.get("texto_completo") or doc.get("texto") or ""
+    # `numero` en `resoluciones_urcdp` es VARCHAR con formato compuesto del
+    # tipo "12/018/2018"; el schema `DocumentoRecuperado.numero` declara
+    # `Optional[str]`. Castear a `int()` rompía silenciosamente esos casos y
+    # el frontend terminaba mostrando "Resolución <anio>" sin número.
     numero_raw = doc.get("numero")
-    try:
-        numero_val: Optional[int] = int(numero_raw) if numero_raw not in (None, "") else None
-    except (TypeError, ValueError):
-        numero_val = None
+    numero_val: Optional[str] = (
+        str(numero_raw) if numero_raw not in (None, "") else None
+    )
     anio_raw = doc.get("anio")
     try:
         anio_val: Optional[int] = int(anio_raw) if anio_raw not in (None, "") else None
