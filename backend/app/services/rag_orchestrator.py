@@ -33,7 +33,7 @@ logger = get_logger(__name__)
 OLLAMA_BASE_URL = "http://100.71.155.25:11434/v1"
 OLLAMA_API_KEY = "ollama"
 
-MODELO_ROUTER = "gemma4"
+MODELO_ROUTER = "qwen3.5:4b"
 MODELO_GENERACION_DEFAULT = "qwen3.6:27b"
 MODELO_VLLM = "llama3.3:70b-instruct-q4_K_M"
 
@@ -41,7 +41,7 @@ TIMEOUT_ROUTER_S = 15
 TIMEOUT_INFORME_S = 120
 TIMEOUT_REPREGUNTA_S = 30
 TIMEOUT_HEALTH_S = 3
-# Pre-warm: cold start de gemma4 en Ollama puede tardar 15-30s al cargar
+# Pre-warm: cold start de qwen3.5:4b en Ollama puede tardar 15-30s al cargar
 # pesos en VRAM. Best-effort, no afecta el resultado del health check.
 TIMEOUT_PREWARM_S = 30
 
@@ -260,10 +260,10 @@ async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
 
     messages = [
         {"role": "system", "content": QUERY_CLASSIFIER_PROMPT},
-        {"role": "user", "content": consulta},
+        {"role": "user", "content": consulta + "\n\n/no_think"},
     ]
 
-    # Único intento con timeout corto: gemma4 se asume pre-cargado por el
+    # Único intento con timeout corto: qwen3.5:4b se asume pre-cargado por el
     # health check. Si falla, no reintentamos — vamos directo al fallback.
     try:
         raw = await _chat_completions(
@@ -379,7 +379,7 @@ async def generar_respuesta(
         # mode (que enviaría toda la respuesta al campo `reasoning` en vez de
         # `content`). El system prompt URCDP nuevo es lo bastante complejo
         # como para activarlo en algunos modelos.
-        {"role": "user", "content": consulta + "\n\n/no_think"},
+        {"role": "user", "content": consulta + "\n\nRespondé en español rioplatense.\n/no_think"},
     ]
 
     es_informe = (tipo or "informe").lower() == "informe"
@@ -639,7 +639,7 @@ async def _ping_openai_compat(base_url: str, api_key: str) -> bool:
 async def _prewarm_router() -> None:
     """Best-effort: dispara un request mínimo a ``MODELO_ROUTER``.
 
-    Fuerza que Ollama cargue gemma4 en VRAM para que la primera consulta real
+    Fuerza que Ollama cargue qwen3.5:4b en VRAM para que la primera consulta real
     no pague el cold start (15-30s). Cualquier fallo se loguea pero no se
     propaga — el health check no debe romperse si el modelo aún no está
     descargado o si el cold start excede ``TIMEOUT_PREWARM_S``.
