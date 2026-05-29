@@ -2,7 +2,7 @@
 Orquestador RAG jurídico — conecta retrieval, prompt y LLM local.
 
 Flujo:
-1. ``clasificar_consulta`` — modelo liviano (qwen3.5:9b) decide tipo/corpus.
+1. ``clasificar_consulta`` — modelo liviano (mistral-small) decide tipo/corpus.
 2. ``buscar_hibrido`` (urcdp_rag_service) — recupera top-k docs por RRF.
 3. ``preparar_contexto`` (urcdp_rag_service) — arma el contexto textual.
 4. ``generar_respuesta`` — LLM grande vía Ollama.
@@ -34,7 +34,7 @@ logger = get_logger(__name__)
 OLLAMA_BASE_URL = "http://100.71.155.25:11434/v1"
 OLLAMA_API_KEY = "ollama"
 
-MODELO_ROUTER = "qwen3.5:4b"
+MODELO_ROUTER = "mistral-small"
 MODELO_GENERACION_DEFAULT = "qwen3.6:27b"
 MODELO_VLLM = "llama3.3:70b-instruct-q4_K_M"
 
@@ -42,13 +42,62 @@ TIMEOUT_ROUTER_S = 15
 TIMEOUT_INFORME_S = 120
 TIMEOUT_REPREGUNTA_S = 30
 TIMEOUT_HEALTH_S = 3
-# Pre-warm: cold start de qwen3.5:4b en Ollama puede tardar 15-30s al cargar
+# Pre-warm: cold start de mistral-small en Ollama puede tardar 15-30s al cargar
 # pesos en VRAM. Best-effort, no afecta el resultado del health check.
 TIMEOUT_PREWARM_S = 30
 
 MAX_TOKENS_INFORME = 4000
 MAX_TOKENS_REPREGUNTA = 1500
 TEMPERATURE = 0.3
+
+
+def _strip_thinking(text: str) -> str:
+    """Elimina prefijos de 'thinking' que algunos modelos anteponen a la respuesta.
+
+    Qwen 3.x y otros modelos a veces generan bloques de razonamiento
+    ("Here's a thinking process:", "<think>...</think>", "Thinking Process:")
+    antes de la respuesta real. Esta función los detecta y elimina.
+    """
+    if not text or len(text) < 50:
+        return text or ""
+
+    # Caso 1: tags <think>...</think>
+    think_end = text.find("</think>")
+    if think_end != -1:
+        return text[think_end + 8:].strip()
+
+    # Caso 2: "Here's a thinking process:" o "Thinking Process:" como prefijo
+    thinking_markers = [
+        "here's a thinking process",
+        "thinking process:",
+        "here's my thinking",
+        "let me think",
+        "my thinking:",
+    ]
+
+    text_lower = text[:300].lower()
+    has_thinking = any(marker in text_lower for marker in thinking_markers)
+
+    if not has_thinking:
+        return text
+
+    # Buscar el inicio de la respuesta real: primer heading numerado
+    # o "Resumen ejecutivo" o sección con ##
+    match = re.search(
+        r'\n\s*(?:(?:\d+[\.\)]\s)|(?:[#]{1,3}\s)|(?:Resumen\s)|(?:\*\*\d)|(?:\*\*Resumen))',
+        text,
+    )
+    if match:
+        return text[match.start():].strip()
+
+    # Si no encontramos un heading claro, buscar doble newline después
+    # de al menos 200 chars (el thinking suele ser largo)
+    doble_nl = text.find("\n\n", 200)
+    if doble_nl != -1 and doble_nl < len(text) - 100:
+        return text[doble_nl:].strip()
+
+    # Último recurso: devolver tal cual
+    return text
 
 
 # Mapeo de keywords a temas de la BD resoluciones_urcdp.
@@ -264,7 +313,7 @@ async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
         {"role": "user", "content": consulta + "\n\n/no_think"},
     ]
 
-    # Único intento con timeout corto: qwen3.5:4b se asume pre-cargado por el
+    # Único intento con timeout corto: mistral-small se asume pre-cargado por el
     # health check. Si falla, no reintentamos — vamos directo al fallback.
     try:
         raw = await _chat_completions(
@@ -407,7 +456,7 @@ async def generar_respuesta(
     timeout_s = TIMEOUT_INFORME_S if es_informe else TIMEOUT_REPREGUNTA_S
     base_url, api_key = _resolver_servidor(modelo)
 
-    return await _chat_completions(
+    raw_response = await _chat_completions(
         base_url=base_url,
         api_key=api_key,
         modelo=modelo,
@@ -416,6 +465,7 @@ async def generar_respuesta(
         temperature=TEMPERATURE,
         timeout_s=timeout_s,
     )
+    return _strip_thinking(raw_response)
 
 
 # ---------------------------------------------------------------------------
@@ -500,7 +550,7 @@ async def ejecutar_rag(
 
     t0 = time.perf_counter()
 
-    # Paso 1: clasificar la consulta. El clasificador (qwen3.5:9b) reformula la
+    # Paso 1: clasificar la consulta. El clasificador (mistral-small) reformula la
     # pregunta del abogado en queries cortas optimizadas para FTS. Internamente
     # ya maneja timeout (10s) y errores devolviendo un default con queries=[consulta]
     # — aún así envolvemos la llamada por defensa para que ningún fallo del
@@ -659,7 +709,7 @@ async def _ping_openai_compat(base_url: str, api_key: str) -> bool:
 async def _prewarm_router() -> None:
     """Best-effort: dispara un request mínimo a ``MODELO_ROUTER``.
 
-    Fuerza que Ollama cargue qwen3.5:4b en VRAM para que la primera consulta real
+    Fuerza que Ollama cargue mistral-small en VRAM para que la primera consulta real
     no pague el cold start (15-30s). Cualquier fallo se loguea pero no se
     propaga — el health check no debe romperse si el modelo aún no está
     descargado o si el cold start excede ``TIMEOUT_PREWARM_S``.
