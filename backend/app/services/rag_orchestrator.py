@@ -14,6 +14,7 @@ Todas las llamadas a LLM son async vía httpx.
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any, Dict, List, Optional
 
@@ -271,7 +272,7 @@ async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
             api_key=OLLAMA_API_KEY,
             modelo=MODELO_ROUTER,
             messages=messages,
-            max_tokens=400,
+            max_tokens=1000,
             temperature=0.0,
             timeout_s=TIMEOUT_ROUTER_S,
             response_format_json=True,
@@ -290,6 +291,25 @@ async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
         logger.debug("Clasificador raw response: %.500s", raw)
         parsed = json.loads(raw)
     except json.JSONDecodeError:
+        # Intento 2: el modelo puede haber envuelto el JSON en texto de
+        # pensamiento ("Thinking Process: ... {json} ..."). Extraemos.
+        match = re.search(r'\{[^{}]*("tipo"|"area"|"tema_db")[^{}]*\}', raw, re.DOTALL)
+        if match:
+            try:
+                parsed = json.loads(match.group())
+                logger.info(
+                    "Clasificador recuperado por extracción regex: tipo=%s tema_db=%s",
+                    parsed.get("tipo"), parsed.get("tema_db"),
+                )
+                resultado = {**default, **(parsed if isinstance(parsed, dict) else {})}
+                if not isinstance(resultado.get("corpus"), list) or not resultado["corpus"]:
+                    resultado["corpus"] = default["corpus"]
+                if not isinstance(resultado.get("queries"), list) or not resultado["queries"]:
+                    resultado["queries"] = default["queries"]
+                return resultado
+            except json.JSONDecodeError:
+                pass
+
         logger.warning(
             "Clasificador fallback (JSON inválido): %.300s — %d queries generadas.",
             raw,
