@@ -4,18 +4,17 @@ Tests del orquestador RAG jurídico.
 Cobertura: app/services/rag_orchestrator.py
 
 Mockea httpx y las dependencias del retriever para que los tests no requieran
-ni Ollama ni vLLM ni la BD cargada. Verifica:
+ni Ollama ni la BD cargada. Verifica:
   - Parseo de respuesta del clasificador (JSON válido / fallback).
-  - Selección de servidor (Ollama vs vLLM) según el modelo.
+  - Selección de servidor Ollama para todos los modelos.
   - Flujo end-to-end de `ejecutar_rag` con mocks de cada paso.
   - Corto-circuito cuando retrieval devuelve 0 docs (sin llamar al LLM).
-  - Health checks Ollama/vLLM con mock de httpx.
+  - Health check Ollama con mock de httpx.
 """
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
-import httpx
 import pytest
 
 from app.services import rag_orchestrator as orch
@@ -23,7 +22,6 @@ from app.services.rag_orchestrator import (
     RAGError,
     _resolver_servidor,
     chequear_ollama,
-    chequear_vllm,
     clasificar_consulta,
     ejecutar_rag,
     generar_respuesta,
@@ -195,22 +193,23 @@ async def test_ejecutar_rag_consulta_vacia_lanza_422():
 
 
 def test_resolver_servidor_para_modelo_ollama_apunta_a_ollama():
-    """Cualquier modelo qwen* / no-llama-awq cae en Ollama."""
+    """Cualquier modelo cae en Ollama."""
     base_url, api_key = _resolver_servidor("qwen3.6:27b")
     assert base_url == orch.OLLAMA_BASE_URL
     assert api_key == orch.OLLAMA_API_KEY
 
 
-def test_resolver_servidor_para_modelo_llama_awq_apunta_a_vllm():
-    """Modelos llama-*-awq van al servidor vLLM."""
-    base_url, api_key = _resolver_servidor("casperhansen/llama-3.3-70b-instruct-awq")
-    assert base_url == orch.VLLM_BASE_URL
-    assert api_key == orch.VLLM_API_KEY
+def test_resolver_servidor_para_modelo_llama_apunta_a_ollama():
+    """El modelo llama 70B también va por Ollama."""
+    assert orch.MODELO_VLLM == "llama3.3:70b-instruct-q4_K_M"
+    base_url, api_key = _resolver_servidor(orch.MODELO_VLLM)
+    assert base_url == orch.OLLAMA_BASE_URL
+    assert api_key == orch.OLLAMA_API_KEY
 
 
 @pytest.mark.asyncio
 async def test_generar_respuesta_usa_base_url_correcta_segun_modelo(monkeypatch):
-    """generar_respuesta pasa la base_url adecuada (Ollama o vLLM) a _chat_completions."""
+    """generar_respuesta pasa siempre la base_url de Ollama a _chat_completions."""
     captura = {}
 
     async def fake_chat(**kwargs):
@@ -223,12 +222,12 @@ async def test_generar_respuesta_usa_base_url_correcta_segun_modelo(monkeypatch)
     await generar_respuesta("c", "ctx", "informe", "qwen3.6:27b", corpus=["urcdp"])
     assert captura["base_url"] == orch.OLLAMA_BASE_URL
 
-    # Modelo vLLM
-    await generar_respuesta("c", "ctx", "informe", "llama-3.3-70b-instruct-awq", corpus=["urcdp"])
-    assert captura["base_url"] == orch.VLLM_BASE_URL
+    # Modelo llama vía Ollama
+    await generar_respuesta("c", "ctx", "informe", orch.MODELO_VLLM, corpus=["urcdp"])
+    assert captura["base_url"] == orch.OLLAMA_BASE_URL
 
 
-# ─── 6. Health checks: Ollama / vLLM con mock de httpx ───────────────────────
+# ─── 6. Health checks: Ollama con mock de httpx ──────────────────────────────
 
 
 @pytest.mark.asyncio
@@ -244,18 +243,6 @@ async def test_chequear_ollama_devuelve_true_cuando_responde_2xx():
 
     with patch.object(orch.httpx, "AsyncClient", return_value=client_mock):
         assert await chequear_ollama() is True
-
-
-@pytest.mark.asyncio
-async def test_chequear_vllm_devuelve_false_cuando_falla_conexion():
-    """Si httpx levanta excepción, chequear_vllm es False (no propaga)."""
-    client_mock = MagicMock()
-    client_mock.__aenter__ = AsyncMock(return_value=client_mock)
-    client_mock.__aexit__ = AsyncMock(return_value=None)
-    client_mock.get = AsyncMock(side_effect=httpx.ConnectError("connection refused"))
-
-    with patch.object(orch.httpx, "AsyncClient", return_value=client_mock):
-        assert await chequear_vllm() is False
 
 
 @pytest.mark.asyncio

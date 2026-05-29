@@ -149,19 +149,18 @@ def test_post_consultar_sin_campo_consulta_devuelve_422(client_autenticado):
 
 
 def test_get_health_devuelve_200_con_campos_esperados(client_autenticado):
-    """El health devuelve status + bd/ollama/vllm aunque las dependencias estén caídas."""
+    """El health devuelve status + bd/ollama aunque las dependencias estén caídas."""
     client, *_ = client_autenticado
 
     with patch.object(rag_router_module, "chequear_bd", return_value=True), \
-         patch.object(rag_router_module, "chequear_ollama", new=AsyncMock(return_value=True)), \
-         patch.object(rag_router_module, "chequear_vllm", new=AsyncMock(return_value=False)):
+         patch.object(rag_router_module, "chequear_ollama", new=AsyncMock(return_value=True)):
         res = client.get("/api/rag/health")
 
     assert res.status_code == 200
     body = res.json()
     assert body["bd"] is True
     assert body["ollama"] is True
-    assert body["vllm"] is False
+    assert "vllm" not in body
     assert body["status"] == "ok"
 
 
@@ -170,14 +169,14 @@ def test_get_health_devuelve_degraded_si_ollama_caido(client_autenticado):
     client, *_ = client_autenticado
 
     with patch.object(rag_router_module, "chequear_bd", return_value=True), \
-         patch.object(rag_router_module, "chequear_ollama", new=AsyncMock(return_value=False)), \
-         patch.object(rag_router_module, "chequear_vllm", new=AsyncMock(return_value=False)):
+         patch.object(rag_router_module, "chequear_ollama", new=AsyncMock(return_value=False)):
         res = client.get("/api/rag/health")
 
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "degraded"
-    assert {"bd", "ollama", "vllm", "status"}.issubset(body.keys())
+    assert {"bd", "ollama", "status"}.issubset(body.keys())
+    assert "vllm" not in body
 
 
 def test_get_health_devuelve_offline_si_bd_caida(client_autenticado):
@@ -185,8 +184,7 @@ def test_get_health_devuelve_offline_si_bd_caida(client_autenticado):
     client, *_ = client_autenticado
 
     with patch.object(rag_router_module, "chequear_bd", return_value=False), \
-         patch.object(rag_router_module, "chequear_ollama", new=AsyncMock(return_value=True)), \
-         patch.object(rag_router_module, "chequear_vllm", new=AsyncMock(return_value=True)):
+         patch.object(rag_router_module, "chequear_ollama", new=AsyncMock(return_value=True)):
         res = client.get("/api/rag/health")
 
     assert res.status_code == 200
