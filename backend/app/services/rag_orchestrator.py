@@ -40,7 +40,7 @@ MODELO_VLLM = "llama3.3:70b-instruct-q4_K_M"
 
 TIMEOUT_ROUTER_S = 15
 TIMEOUT_INFORME_S = 120
-TIMEOUT_REPREGUNTA_S = 30
+TIMEOUT_REPREGUNTA_S = 90
 TIMEOUT_HEALTH_S = 3
 # Pre-warm: cold start de mistral-small en Ollama puede tardar 15-30s al cargar
 # pesos en VRAM. Best-effort, no afecta el resultado del health check.
