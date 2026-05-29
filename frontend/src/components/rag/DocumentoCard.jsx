@@ -103,6 +103,7 @@ function DocumentoCard({ documento, maxScore }) {
     resultado,
     score_rrf,
     extracto,
+    texto_completo,
   } = documento;
 
   const titulo = numero
@@ -115,9 +116,10 @@ function DocumentoCard({ documento, maxScore }) {
   const pct = porcentajeRelevancia(score_rrf, maxScore);
   const barraCls = claseBarra(pct);
   const extractoTexto = extracto || '';
-  const necesitaToggle = extractoTexto.length > 200;
+  const textoExpandido = texto_completo || extractoTexto;
+  const necesitaToggle = textoExpandido.length > 200;
   const extractoVisible = !necesitaToggle || expandido
-    ? extractoTexto
+    ? textoExpandido
     : `${extractoTexto.slice(0, 200).trimEnd()}…`;
 
   return (
@@ -196,6 +198,7 @@ DocumentoCard.propTypes = {
     resultado: PropTypes.string,
     score_rrf: PropTypes.number,
     extracto: PropTypes.string,
+    texto_completo: PropTypes.string,
   }),
   // Score máximo del conjunto de resultados — base de la normalización
   // min-max. Si no se provee, la barra cae a una escala absoluta conservadora.
