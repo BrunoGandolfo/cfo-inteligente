@@ -59,6 +59,10 @@ class DocumentoRecuperado(BaseModel):
     resultado: Optional[str] = None
     score_rrf: float = Field(..., description="Score de Reciprocal Rank Fusion.")
     extracto: str = Field(..., description="Primeros ~500 caracteres del texto completo.")
+    texto_completo: Optional[str] = Field(
+        None,
+        description="Texto completo de la resolución. Se envía al frontend para expandir.",
+    )
 
     model_config = ConfigDict(from_attributes=True)
 

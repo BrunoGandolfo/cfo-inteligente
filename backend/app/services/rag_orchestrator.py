@@ -510,6 +510,7 @@ def _to_documento(doc: Dict[str, Any]) -> DocumentoRecuperado:
         resultado=doc.get("resultado"),
         score_rrf=float(doc.get("score_rrf") or doc.get("score") or 0.0),
         extracto=_extracto(texto_base, 500),
+        texto_completo=texto_base,
     )
 
 
