@@ -50,6 +50,38 @@ MAX_TOKENS_REPREGUNTA = 1500
 TEMPERATURE = 0.3
 
 
+# Mapeo de keywords a temas de la BD resoluciones_urcdp.
+# Se evalúa en orden; el primero que matchee gana.
+_TEMA_KEYWORDS: list[tuple[str, list[str]]] = [
+    ("cobranza", ["cobranza", "cobranzas", "cobro", "cobros", "moroso", "morosos", "deuda impaga"]),
+    ("videovigilancia", ["videovigilancia", "cámara", "cámaras de seguridad", "video vigilancia"]),
+    ("marketing", ["marketing", "spam", "publicidad", "correo no solicitado", "email marketing"]),
+    ("salud", ["salud", "médico", "historia clínica", "paciente", "datos de salud"]),
+    ("laboral", ["laboral", "empleado", "trabajador", "empleo", "relación laboral"]),
+    ("consentimiento", ["consentimiento", "autorización", "consentir"]),
+    ("datos_sensibles", ["datos sensibles", "dato sensible", "orientación sexual", "religión", "afiliación sindical"]),
+    ("seguridad_informatica", ["seguridad informática", "brecha", "filtración", "hackeo", "vulnerabilidad"]),
+    ("seguridad_publica", ["seguridad pública", "cédula", "documento identidad"]),
+    ("transferencia_internacional", ["transferencia internacional", "datos al exterior", "exportación de datos"]),
+    ("inscripcion_bd", ["inscripción", "registro base de datos", "inscribir base"]),
+    ("telecomunicaciones", ["telecomunicaciones", "telefonía", "operador telefónico"]),
+    ("financiero", ["financiero", "banco", "tarjeta de crédito", "datos financieros"]),
+    ("clearing", ["clearing", "infocorp", "buró de crédito", "crediticio"]),
+]
+
+
+def _detectar_tema_keywords(consulta: str) -> Optional[str]:
+    """Detecta tema de la BD por coincidencia de keywords en la consulta.
+
+    Retorna el primer tema que matchee, o None.
+    """
+    q = consulta.lower()
+    for tema, keywords in _TEMA_KEYWORDS:
+        if any(kw in q for kw in keywords):
+            return tema
+    return None
+
+
 class RAGError(Exception):
     """Error de orquestación RAG. El router lo traduce a HTTP."""
 
@@ -255,10 +287,12 @@ async def clasificar_consulta(consulta: str) -> Dict[str, Any]:
         return default
 
     try:
+        logger.debug("Clasificador raw response: %.500s", raw)
         parsed = json.loads(raw)
     except json.JSONDecodeError:
         logger.warning(
-            "Clasificador fallback (JSON inválido): %d queries generadas.",
+            "Clasificador fallback (JSON inválido): %.300s — %d queries generadas.",
+            raw,
             len(default["queries"]),
         )
         return default
@@ -461,13 +495,22 @@ async def ejecutar_rag(
         classification = {"queries": [consulta]}
 
     queries_raw = classification.get("queries") if isinstance(classification, dict) else None
-    tema_filtro = classification.get("area") if isinstance(classification, dict) else None
-    if isinstance(tema_filtro, str):
-        tema_filtro = tema_filtro.strip()
-        if not tema_filtro or tema_filtro.lower() in ("general", "otro", ""):
-            tema_filtro = None
+
+    # Capa 1: tema_db del clasificador (campo nuevo, valores reales de la BD)
+    tema_filtro = classification.get("tema_db") if isinstance(classification, dict) else None
+    if tema_filtro and isinstance(tema_filtro, str) and tema_filtro.strip():
+        tema_filtro = tema_filtro.strip().lower()
     else:
         tema_filtro = None
+
+    # Capa 2: fallback a detección por keywords si el clasificador no devolvió tema_db
+    if tema_filtro is None:
+        tema_filtro = _detectar_tema_keywords(consulta)
+
+    # Normalizar: "general", "otro" o vacío no filtran
+    if tema_filtro in (None, "", "general", "otro"):
+        tema_filtro = None
+
     queries: List[str] = [
         q.strip() for q in (queries_raw or []) if isinstance(q, str) and q.strip()
     ]
