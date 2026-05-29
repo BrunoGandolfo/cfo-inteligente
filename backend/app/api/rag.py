@@ -21,7 +21,6 @@ from app.services.rag_orchestrator import (
     RAGError,
     chequear_bd,
     chequear_ollama,
-    chequear_vllm,
     ejecutar_rag,
 )
 
@@ -75,15 +74,14 @@ async def consultar_rag(
 async def health_rag(db: Session = Depends(get_db)) -> RAGHealthResponse:
     """Health check del RAG. Sin auth.
 
-    Verifica BD (SELECT 1), Ollama (/models), vLLM (/models).
+    Verifica BD (SELECT 1) y Ollama (/models).
     Status:
         - "ok"        si BD ∧ Ollama.
-        - "degraded"  si BD ok pero Ollama caído (vLLM puede salvar parcialmente).
+        - "degraded"  si BD ok pero Ollama caído.
         - "offline"   si BD no responde.
     """
     bd_ok = chequear_bd(db)
     ollama_ok = await chequear_ollama()
-    vllm_ok = await chequear_vllm()
 
     if not bd_ok:
         status_str = "offline"
@@ -95,6 +93,5 @@ async def health_rag(db: Session = Depends(get_db)) -> RAGHealthResponse:
     return RAGHealthResponse(
         bd=bd_ok,
         ollama=ollama_ok,
-        vllm=vllm_ok,
         status=status_str,
     )

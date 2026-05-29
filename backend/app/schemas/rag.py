@@ -3,7 +3,7 @@ Schemas Pydantic para el endpoint RAG jurídico.
 
 El motor RAG recibe una consulta del usuario, recupera documentos relevantes del
 corpus jurídico (URCDP / leyes / sentencias) y genera una respuesta con citas
-usando un LLM local (Ollama / vLLM).
+usando un LLM local vía Ollama.
 """
 
 from typing import List, Optional, Union
@@ -26,8 +26,7 @@ class ConsultaRAG(BaseModel):
     modelo: str = Field(
         "qwen3.6:27b",
         description=(
-            "Modelo a usar. Modelos Ollama (qwen*, etc.) usan el servidor Ollama; "
-            "modelos llama-*-awq usan el servidor vLLM."
+            "Modelo de Ollama a usar para generar la respuesta."
         ),
     )
 
@@ -80,5 +79,4 @@ class RAGHealthResponse(BaseModel):
 
     bd: bool
     ollama: bool
-    vllm: bool
     status: str  # "ok" | "degraded" | "offline"
