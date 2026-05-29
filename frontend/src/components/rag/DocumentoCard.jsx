@@ -50,19 +50,47 @@ function formatearFecha(fecha) {
   }
 }
 
-function porcentajeRelevancia(score) {
-  // score_rrf típicamente está en [0, 0.15]. Lo escalamos a 0-100% con un
-  // mapeo conservador: 0.1 → ~100%. No es porcentaje real, sólo visualización.
+// Piso mínimo para que el documento de menor relevancia no muestre 0%,
+// que visualmente leeríamos como "no relevante" cuando en realidad sí lo es
+// (igual está en los resultados devueltos).
+const RELEVANCIA_MIN_PCT = 10;
+
+/**
+ * Normalización min-max relativa al conjunto de resultados devueltos.
+ * El documento con score_rrf máximo muestra 100%; el resto se escala
+ * proporcionalmente con un piso del 10%.
+ *
+ * Los scores RRF reales están muy comprimidos (~0.016), por eso una escala
+ * absoluta a "0.1 → 100%" devolvía siempre ~16% y no diferenciaba nada.
+ *
+ * Si `maxScore` no se proporciona o es 0 (caso del primer render o un único
+ * documento), caemos a una escala absoluta conservadora para que la barra
+ * no quede vacía.
+ */
+function porcentajeRelevancia(score, maxScore) {
   const s = Number(score) || 0;
-  const pct = Math.max(0, Math.min(100, Math.round((s / 0.1) * 100)));
-  return pct;
+  const max = Number(maxScore) || 0;
+  if (max > 0) {
+    const ratio = s / max;
+    const pct = Math.round(ratio * 100);
+    return Math.max(RELEVANCIA_MIN_PCT, Math.min(100, pct));
+  }
+  // Fallback absoluto cuando no hay contexto del conjunto
+  const pct = Math.round((s / 0.1) * 100);
+  return Math.max(RELEVANCIA_MIN_PCT, Math.min(100, pct));
+}
+
+function claseBarra(pct) {
+  if (pct >= 70) return 'bg-green-500 dark:bg-green-400';
+  if (pct >= 40) return 'bg-yellow-500 dark:bg-yellow-400';
+  return 'bg-red-500 dark:bg-red-400';
 }
 
 /**
  * Card compacta para un DocumentoRecuperado del RAG.
  * El id en el DOM (`doc-{id}`) sirve como anchor para CitaInline.
  */
-function DocumentoCard({ documento }) {
+function DocumentoCard({ documento, maxScore }) {
   const [expandido, setExpandido] = useState(false);
   if (!documento) return null;
 
@@ -84,7 +112,8 @@ function DocumentoCard({ documento }) {
       : 'Resolución URCDP';
 
   const fechaFmt = formatearFecha(fecha);
-  const pct = porcentajeRelevancia(score_rrf);
+  const pct = porcentajeRelevancia(score_rrf, maxScore);
+  const barraCls = claseBarra(pct);
   const extractoTexto = extracto || '';
   const necesitaToggle = extractoTexto.length > 200;
   const extractoVisible = !necesitaToggle || expandido
@@ -148,7 +177,7 @@ function DocumentoCard({ documento }) {
         </div>
         <div className="h-1.5 w-full bg-surface-alt rounded-full overflow-hidden">
           <div
-            className="h-full bg-accent rounded-full transition-all"
+            className={`h-full ${barraCls} rounded-full transition-all`}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -168,6 +197,9 @@ DocumentoCard.propTypes = {
     score_rrf: PropTypes.number,
     extracto: PropTypes.string,
   }),
+  // Score máximo del conjunto de resultados — base de la normalización
+  // min-max. Si no se provee, la barra cae a una escala absoluta conservadora.
+  maxScore: PropTypes.number,
 };
 
 export default DocumentoCard;

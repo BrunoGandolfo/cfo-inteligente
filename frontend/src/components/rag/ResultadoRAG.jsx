@@ -199,22 +199,27 @@ function ResultadoRAG({ respuesta, documentos, tiempos, loading, error, modeloUs
       </article>
 
       {/* Fuentes */}
-      {docs.length > 0 ? (
-        <section>
-          <div className="flex items-center gap-2 mb-3">
-            <BookMarked className="w-4 h-4 text-accent" />
-            <h2 className="text-sm font-semibold text-text-primary uppercase tracking-wide">
-              Fuentes consultadas
-            </h2>
-            <span className="text-xs text-text-muted">({docs.length})</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {docs.map(doc => (
-              <DocumentoCard key={doc.id} documento={doc} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {docs.length > 0 ? (() => {
+        // Base de la normalización min-max: los scores RRF reales rondan 0.016
+        // y están muy comprimidos. Sin esto todos mostrarían ~16%.
+        const maxScore = Math.max(...docs.map(d => Number(d.score_rrf) || 0));
+        return (
+          <section>
+            <div className="flex items-center gap-2 mb-3">
+              <BookMarked className="w-4 h-4 text-accent" />
+              <h2 className="text-sm font-semibold text-text-primary uppercase tracking-wide">
+                Fuentes consultadas
+              </h2>
+              <span className="text-xs text-text-muted">({docs.length})</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {docs.map(doc => (
+                <DocumentoCard key={doc.id} documento={doc} maxScore={maxScore} />
+              ))}
+            </div>
+          </section>
+        );
+      })() : null}
 
       {/* Footer: tiempos + modelo */}
       {tiempos || modeloUsado ? (
