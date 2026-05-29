@@ -311,6 +311,7 @@ válido con esta forma exacta:
 {{
   "tipo": "informe" | "repregunta",
   "area": "datos_personales" | "civil" | "laboral" | "comercial" | "tributario" | "penal" | "general",
+  "tema_db": "cobranza" | "consentimiento" | "inscripcion_bd" | "transferencia_internacional" | "marketing" | "actividad_institucional" | "videovigilancia" | "datos_sensibles" | "salud" | "dictamen_general" | "normativa_general" | "transparencia" | "laboral" | "recurso_administrativo" | "comunicacion_datos" | "derecho_acceso" | "designacion_institucional" | "publicacion_internet" | "clearing" | "financiero" | "seguridad_publica" | "derecho_supresion" | "seguridad_informatica" | "derecho_rectificacion" | "educacion" | "telecomunicaciones" | "delegado_proteccion" | "otro" | null,
   "corpus": ["urcdp" | "normativa" | "jurisprudencia" | "doctrina", ...],
   "queries": ["...", "...", ...]
 }}
@@ -339,7 +340,17 @@ REGLAS
    - "doctrina" solo si la consulta pide interpretación, opinión de
      autor o concepto teórico.
 
-5. "queries": 2 a 4 queries cortas (3-7 palabras cada una) optimizadas
+5. "tema_db": categoría temática EXACTA de la base de datos de resoluciones
+   URCDP. Elegí UNA de las opciones listadas arriba, o null si ninguna
+   aplica. Este campo se usa para filtrar las resoluciones por tema antes
+   de la búsqueda. Elegí la más específica posible. Ejemplos:
+   - Consulta sobre empresas de cobranza o cobro de deudas → "cobranza"
+   - Consulta sobre cámaras o vigilancia → "videovigilancia"
+   - Consulta sobre consentimiento o autorización → "consentimiento"
+   - Consulta sobre datos de salud o historias clínicas → "salud"
+   - Consulta genérica sin tema claro → null
+
+6. "queries": 2 a 4 queries cortas (3-7 palabras cada una) optimizadas
    para FTS de PostgreSQL (websearch_to_tsquery). Tienen que ser
    sustantivos y verbos clave, sin stopwords ni frases largas. Extraé
    los hechos clave de la consulta y reformulá. Si la consulta usa
@@ -349,19 +360,19 @@ EJEMPLOS
 
 Consulta: "Me multaron por no cumplir con la ley de datos, ¿qué hago?"
 Respuesta:
-{{"tipo":"informe","area":"datos_personales","corpus":["urcdp","normativa"],"queries":["sanción incumplimiento protección datos","multa URCDP","recurso administrativo sanción","Ley 18331 procedimiento sancionatorio"]}}
+{{"tipo":"informe","area":"datos_personales","tema_db":null,"corpus":["urcdp","normativa"],"queries":["sanción incumplimiento protección datos","multa URCDP","recurso administrativo sanción","Ley 18331 procedimiento sancionatorio"]}}
 
 Consulta: "Ampliá el punto 4 del informe, sobre los precedentes de sanción"
 Respuesta:
-{{"tipo":"repregunta","area":"datos_personales","corpus":["urcdp"],"queries":["precedentes sanción URCDP","monto multa protección datos","reincidencia agravante"]}}
+{{"tipo":"repregunta","area":"datos_personales","tema_db":null,"corpus":["urcdp"],"queries":["precedentes sanción URCDP","monto multa protección datos","reincidencia agravante"]}}
 
 Consulta: "Un empleado denunció a la empresa por filtración de datos personales en redes sociales. ¿Cuál es la exposición?"
 Respuesta:
-{{"tipo":"informe","area":"datos_personales","corpus":["urcdp","normativa","jurisprudencia"],"queries":["filtración datos empleados redes sociales","denuncia trabajador protección datos","responsabilidad empresa tratamiento datos","sanción difusión datos personales"]}}
+{{"tipo":"informe","area":"datos_personales","tema_db":"laboral","corpus":["urcdp","normativa","jurisprudencia"],"queries":["filtración datos empleados redes sociales","denuncia trabajador protección datos","responsabilidad empresa tratamiento datos","sanción difusión datos personales"]}}
 
 Consulta: "¿Qué dice Gamarra sobre la responsabilidad objetiva en el contrato de transporte?"
 Respuesta:
-{{"tipo":"informe","area":"civil","corpus":["doctrina","normativa","jurisprudencia"],"queries":["responsabilidad objetiva contrato transporte","Gamarra responsabilidad transportista","Código Comercio transporte responsabilidad","jurisprudencia contrato transporte"]}}
+{{"tipo":"informe","area":"civil","tema_db":null,"corpus":["doctrina","normativa","jurisprudencia"],"queries":["responsabilidad objetiva contrato transporte","Gamarra responsabilidad transportista","Código Comercio transporte responsabilidad","jurisprudencia contrato transporte"]}}
 
 HISTORIAL DE CONVERSACIÓN (vacío si es la primera consulta)
 {historial_conversacion}
