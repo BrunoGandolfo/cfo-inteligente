@@ -73,6 +73,17 @@ def _strip_thinking(text: str) -> str:
         "here's my thinking",
         "let me think",
         "my thinking:",
+        "analyze user input",
+        "step 1:",
+        "step-by-step",
+        "i need to",
+        "i'll analyze",
+        "i will analyze",
+        "let me analyze",
+        "draft construction",
+        "apply method",
+        "key elements:",
+        "core issue:",
     ]
 
     text_lower = text[:300].lower()
@@ -84,8 +95,15 @@ def _strip_thinking(text: str) -> str:
     # Buscar el inicio de la respuesta real: primer heading numerado
     # o "Resumen ejecutivo" o sección con ##
     match = re.search(
-        r'\n\s*(?:(?:\d+[\.\)]\s)|(?:[#]{1,3}\s)|(?:Resumen\s)|(?:\*\*\d)|(?:\*\*Resumen))',
+        r'(?:^|\n)\s*(?:'
+        r'(?:1[\.\)]\s*[Rr]esumen)|'
+        r'(?:\*\*1[\.\)]\s*[Rr]esumen)|'
+        r'(?:[Rr]esumen\s+ejecutivo)|'
+        r'(?:\*\*[Rr]esumen\s+ejecutivo)|'
+        r'(?:#{1,3}\s*(?:1[\.\)]?\s*)?[Rr]esumen)'
+        r')',
         text,
+        re.IGNORECASE,
     )
     if match:
         return text[match.start():].strip()
