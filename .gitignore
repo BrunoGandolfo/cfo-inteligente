@@ -89,3 +89,5 @@ anuario_2019.csv
 backend/.coverage
 !.cursor/rules/
 !.cursor/rules/*.mdc
+corpus_defensa/
+expedientes_estudio/
