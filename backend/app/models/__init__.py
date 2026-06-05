@@ -20,6 +20,7 @@ from app.models.consulta_contable import ConsultaContable
 from app.models.norma import Norma, NormaArticulo, NormaRelacion
 from app.models.ley_alias import LeyAlias
 from app.models.resolucion_urcdp import ResolucionURCDP
+from app.models.fragmento_juridico import FragmentoJuridico, FuenteFragmentoJuridico
 
 __all__ = [
     "Area",
@@ -56,4 +57,6 @@ __all__ = [
     "NormaRelacion",
     "LeyAlias",
     "ResolucionURCDP",
+    "FragmentoJuridico",
+    "FuenteFragmentoJuridico",
 ]
