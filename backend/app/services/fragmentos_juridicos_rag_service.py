@@ -7,7 +7,9 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.services.embedding_service import EmbeddingError, generar_embedding, vector_literal
+from app.services.reranker_service import rerankear
 
 logger = logging.getLogger(__name__)
 
@@ -131,21 +133,56 @@ def buscar_hibrido_fragmentos(
     db: Session,
     *,
     fuente: str = "NORMATIVA",
-    top_k: int = 8,
-    fts_limit: int = FTS_LIMIT,
-    vector_limit: int = VECTOR_LIMIT,
+    top_k: int | None = None,
+    fts_limit: int | None = None,
+    vector_limit: int | None = None,
+    usar_reranker: bool | None = None,
 ) -> list[dict[str, Any]]:
     """Busca fragmentos por FTS + similitud coseno y fusiona resultados con RRF."""
     query_limpia = (query or "").strip()
     if not query_limpia:
         return []
 
-    filas_fts = _ejecutar_fts(db, query_limpia, fuente, fts_limit)
+    top_final = top_k or settings.rag_top_final
+    candidatos_rerank = max(settings.rag_candidatos_rerank, top_final)
+    limite_fts = fts_limit or candidatos_rerank
+    limite_vector = vector_limit or candidatos_rerank
+
+    filas_fts = _ejecutar_fts(db, query_limpia, fuente, limite_fts)
     try:
         embedding = generar_embedding(query_limpia)
-        filas_vec = _ejecutar_vector(db, embedding, fuente, vector_limit)
+        filas_vec = _ejecutar_vector(db, embedding, fuente, limite_vector)
     except EmbeddingError as exc:
         logger.warning("No se pudo embeber la consulta; usando solo FTS: %s", exc)
         filas_vec = []
 
-    return _fusionar_rrf(filas_fts, filas_vec, top_k)
+    candidatos = _fusionar_rrf(filas_fts, filas_vec, candidatos_rerank)
+    if not candidatos:
+        return []
+
+    reranker_activo = settings.reranker_enabled if usar_reranker is None else usar_reranker
+    if not reranker_activo:
+        return candidatos[:top_final]
+
+    textos = [
+        (candidato.get("texto_contextualizado") or candidato.get("texto") or "")
+        for candidato in candidatos
+    ]
+    resultado_rerank = rerankear(query_limpia, textos)
+    if not resultado_rerank.aplicado:
+        logger.warning(
+            "Reranker no aplicado (%s); se conserva orden híbrido original",
+            resultado_rerank.motivo,
+        )
+        return candidatos[:top_final]
+
+    por_indice = {score.index: score.score for score in resultado_rerank.scores}
+    rerankeados: list[dict[str, Any]] = []
+    for indice, candidato in enumerate(candidatos):
+        if indice not in por_indice:
+            continue
+        item = dict(candidato)
+        item["score_reranker"] = por_indice[indice]
+        rerankeados.append(item)
+
+    return sorted(rerankeados, key=lambda item: item["score_reranker"], reverse=True)[:top_final]

@@ -24,6 +24,17 @@ class Settings(BaseSettings):
     # SQL Engine: "haiku" (pipeline completo) | "claude" (bypass directo a Claude)
     sql_engine: str = Field(default="claude", alias="SQL_ENGINE")
 
+    # RAG jurídico - reranking Atlas/Qwen
+    reranker_url: str = Field(default="http://100.71.155.25:8001/v1/score", alias="RERANKER_URL")
+    reranker_model: str = Field(
+        default="tomaarsen/Qwen3-Reranker-0.6B-seq-cls",
+        alias="RERANKER_MODEL",
+    )
+    reranker_timeout_seconds: float = Field(default=60.0, alias="RERANKER_TIMEOUT_SECONDS")
+    reranker_enabled: bool = Field(default=True, alias="RERANKER_ENABLED")
+    rag_candidatos_rerank: int = Field(default=100, alias="RAG_CANDIDATOS_RERANK")
+    rag_top_final: int = Field(default=20, alias="RAG_TOP_FINAL")
+
     # CORS - Lee desde .env usando pydantic-settings
     cors_origins: str = Field(
         default="http://localhost:3000,http://localhost:5173,http://localhost:5174",
