@@ -34,6 +34,12 @@ class Settings(BaseSettings):
     reranker_enabled: bool = Field(default=True, alias="RERANKER_ENABLED")
     rag_candidatos_rerank: int = Field(default=100, alias="RAG_CANDIDATOS_RERANK")
     rag_top_final: int = Field(default=20, alias="RAG_TOP_FINAL")
+    rag_generacion_base_url: str = Field(default="http://100.71.155.25:11434/v1", alias="RAG_GENERACION_BASE_URL")
+    rag_generacion_api_key: str = Field(default="ollama", alias="RAG_GENERACION_API_KEY")
+    rag_generacion_model: str = Field(default="qwen3.6:27b", alias="RAG_GENERACION_MODEL")
+    rag_generacion_temperature: float = Field(default=0.3, alias="RAG_GENERACION_TEMPERATURE")
+    rag_generacion_max_tokens: int = Field(default=4000, alias="RAG_GENERACION_MAX_TOKENS")
+    rag_generacion_timeout_seconds: float = Field(default=120.0, alias="RAG_GENERACION_TIMEOUT_SECONDS")
 
     # CORS - Lee desde .env usando pydantic-settings
     cors_origins: str = Field(
