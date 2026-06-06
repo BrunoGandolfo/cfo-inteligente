@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     rag_generacion_temperature: float = Field(default=0.3, alias="RAG_GENERACION_TEMPERATURE")
     rag_generacion_max_tokens: int = Field(default=4000, alias="RAG_GENERACION_MAX_TOKENS")
     rag_generacion_timeout_seconds: float = Field(default=120.0, alias="RAG_GENERACION_TIMEOUT_SECONDS")
+    verificacion_model: str = Field(default="mistral-small", alias="VERIFICACION_MODEL")
+    verificacion_temperature: float = Field(default=0.0, alias="VERIFICACION_TEMPERATURE")
+    verificacion_timeout_seconds: float = Field(default=60.0, alias="VERIFICACION_TIMEOUT_SECONDS")
 
     # CORS - Lee desde .env usando pydantic-settings
     cors_origins: str = Field(
