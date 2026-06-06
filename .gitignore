@@ -91,3 +91,4 @@ backend/.coverage
 !.cursor/rules/*.mdc
 corpus_defensa/
 expedientes_estudio/
+corpus_doctrina/
