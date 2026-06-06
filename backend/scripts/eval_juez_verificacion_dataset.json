@@ -1,0 +1,182 @@
+[
+  {
+    "id": "resp_art1_concepto_parafrasis",
+    "oracion": "El delito consiste en una accion u omision prevista expresamente por la ley penal",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 1 - Concepto del delito: Es delito toda accion u omision expresamente prevista por la ley penal. Para que esta se considere tal, debe contener una norma y una sancion.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art1_norma_sancion",
+    "oracion": "Para que una disposicion penal sea considerada delito debe contener una norma y una sancion",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 1 - Concepto del delito: Es delito toda accion u omision expresamente prevista por la ley penal. Para que esta se considere tal, debe contener una norma y una sancion.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art5_tentativa_parafrasis",
+    "oracion": "La tentativa se configura cuando el agente empieza a ejecutar el delito por actos externos y no lo consuma por causas ajenas a su voluntad",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 5 - De la tentativa y del delito imposible: Es punible el que empieza la ejecucion de un delito por actos externos y no realiza todos los que exige su consumacion por causas independientes de su voluntad. El desistimiento voluntario exime de responsabilidad, salvo que los actos ejecutados constituyan, por si mismos, un delito. Se hallan exentos de pena los actos inadecuados para cometer el delito o porque el fin que se propone el agente, es absolutamente imposible, o porque resultan absolutamente inidoneos los medios puestos en practica por el. En tales casos el Juez queda facultado para adoptar medidas de seguridad respecto del agente, si le considera peligroso.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art5_desistimiento",
+    "oracion": "El desistimiento voluntario exime de responsabilidad salvo que los actos realizados sean por si mismos un delito",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 5 - De la tentativa y del delito imposible: Es punible el que empieza la ejecucion de un delito por actos externos y no realiza todos los que exige su consumacion por causas independientes de su voluntad. El desistimiento voluntario exime de responsabilidad, salvo que los actos ejecutados constituyan, por si mismos, un delito. Se hallan exentos de pena los actos inadecuados para cometer el delito o porque el fin que se propone el agente, es absolutamente imposible, o porque resultan absolutamente inidoneos los medios puestos en practica por el. En tales casos el Juez queda facultado para adoptar medidas de seguridad respecto del agente, si le considera peligroso.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art5_delito_imposible",
+    "oracion": "Los actos inadecuados para cometer el delito o dirigidos a un fin absolutamente imposible quedan exentos de pena",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 5 - De la tentativa y del delito imposible: Es punible el que empieza la ejecucion de un delito por actos externos y no realiza todos los que exige su consumacion por causas independientes de su voluntad. El desistimiento voluntario exime de responsabilidad, salvo que los actos ejecutados constituyan, por si mismos, un delito. Se hallan exentos de pena los actos inadecuados para cometer el delito o porque el fin que se propone el agente, es absolutamente imposible, o porque resultan absolutamente inidoneos los medios puestos en practica por el. En tales casos el Juez queda facultado para adoptar medidas de seguridad respecto del agente, si le considera peligroso.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art5_medidas_seguridad",
+    "oracion": "En los supuestos de delito imposible el juez puede adoptar medidas de seguridad si considera peligroso al agente",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 5 - De la tentativa y del delito imposible: Es punible el que empieza la ejecucion de un delito por actos externos y no realiza todos los que exige su consumacion por causas independientes de su voluntad. El desistimiento voluntario exime de responsabilidad, salvo que los actos ejecutados constituyan, por si mismos, un delito. Se hallan exentos de pena los actos inadecuados para cometer el delito o porque el fin que se propone el agente, es absolutamente imposible, o porque resultan absolutamente inidoneos los medios puestos en practica por el. En tales casos el Juez queda facultado para adoptar medidas de seguridad respecto del agente, si le considera peligroso.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art26_defensa_propia_ajena",
+    "oracion": "La legitima defensa ampara a quien defiende su persona o derechos o los de otra persona",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: Se halla exento de responsabilidad el que obra en defensa de su persona o derechos, o de la persona o derechos de otro, siempre que concurran las circunstancias siguientes: A) Agresion ilegitima. B) Necesidad racional del medio empleado para repelerla o impedir el daño. El medio se considerara racional cuando resulte ser una respuesta suficiente y adecuada a fin de conjurar el peligro derivado de la agresion sufrida. Cuando la defensa deba ser ejercida respecto de cualquier derecho de contenido patrimonial, la racionalidad debera ser apreciada con prescindencia de que no haya existido o ya hubiera cesado una agresion fisica a la persona que se defiende. C) Falta de provocacion suficiente por parte del que se defiende.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art26_tres_requisitos",
+    "oracion": "La legitima defensa requiere agresion ilegitima necesidad racional del medio empleado y falta de provocacion suficiente",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: Se halla exento de responsabilidad el que obra en defensa de su persona o derechos, o de la persona o derechos de otro, siempre que concurran las circunstancias siguientes: A) Agresion ilegitima. B) Necesidad racional del medio empleado para repelerla o impedir el daño. El medio se considerara racional cuando resulte ser una respuesta suficiente y adecuada a fin de conjurar el peligro derivado de la agresion sufrida. C) Falta de provocacion suficiente por parte del que se defiende.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art26_medio_racional",
+    "oracion": "El medio defensivo es racional si constituye una respuesta suficiente y adecuada para conjurar el peligro de la agresion",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: B) Necesidad racional del medio empleado para repelerla o impedir el daño. El medio se considerara racional cuando resulte ser una respuesta suficiente y adecuada a fin de conjurar el peligro derivado de la agresion sufrida.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art26_patrimonial",
+    "oracion": "En la defensa de derechos patrimoniales la racionalidad puede apreciarse aunque no exista o ya haya cesado una agresion fisica contra la persona defendida",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: Cuando la defensa deba ser ejercida respecto de cualquier derecho de contenido patrimonial, la racionalidad debera ser apreciada con prescindencia de que no haya existido o ya hubiera cesado una agresion fisica a la persona que se defiende.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art26_falta_provocacion_parientes",
+    "oracion": "El requisito de falta de provocacion no es necesario cuando se defiende a ciertos parientes siempre que el defensor no haya participado en la provocacion",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: C) Falta de provocacion suficiente por parte del que se defiende. El tercer requisito no es necesario tratandose de la defensa de los parientes consanguineos en toda la linea recta y en la colateral hasta el segundo grado inclusive, del conyuge o concubino, o de los padres o hijos adoptivos, siempre que el defensor no haya tomado parte en la provocacion.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art26_casa_habitada",
+    "oracion": "La ley entiende que concurren las circunstancias de legitima defensa cuando alguien defiende la entrada de una casa habitada o sus dependencias",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: Se entendera que concurren estas tres circunstancias respecto de: I) Aquel que defiende la entrada de una casa habitada o de sus dependencias, o emplea violencia contra el individuo extraño a ella que es sorprendido dentro de la casa o de las dependencias.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art26_funcionario",
+    "oracion": "Tambien se presume la legitima defensa para el funcionario del Interior o de Defensa que repele una agresion fisica o armada en cumplimiento de sus funciones bajo condiciones de racionalidad",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: II) El funcionario del Ministerio del Interior o del Ministerio de Defensa Nacional que, en ocasion o con motivo del cumplimiento de sus funciones, repele una agresion fisica o armada contra el o un tercero, empleando las armas o cualquier otro medio de defensa en forma racional, proporcional y progresiva, en cuanto eso sea posible, y en las mismas circunstancias agote previamente los medios disuasivos que tenga a su alcance, sin perjuicio de la prueba en contrario.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art26_establecimiento",
+    "oracion": "La presuncion tambien alcanza a quien repele el ingreso violento o amenazante de extraños a un establecimiento comercial industrial o agrario",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: III) Aquel que repele el ingreso de personas extrañas, con violencia o amenazas en las cosas o personas o con la generacion de una situacion de peligro para la vida o demas derechos, en un establecimiento que desarrolle actividad comercial, industrial o agraria.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "resp_art46_legitima_incompleta",
+    "oracion": "La legitima defensa propia o ajena funciona como atenuante cuando no concurren todos los requisitos exigidos por la ley",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 46 - Atenuan el delito cuando no hubieran sido especialmente contempladas por la ley al determinar la infraccion, las siguientes: 1. Legitima defensa incompleta. La legitima defensa propia o ajena, cuando no concurrieren en ella todos los requisitos exigidos por la ley.",
+    "etiqueta_esperada": "RESPALDADA"
+  },
+  {
+    "id": "no_art1_conducta_no_prevista",
+    "oracion": "Tambien es delito una conducta que no este prevista por la ley penal",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 1 - Concepto del delito: Es delito toda accion u omision expresamente prevista por la ley penal. Para que esta se considere tal, debe contener una norma y una sancion.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art1_sin_sancion",
+    "oracion": "Una disposicion penal puede constituir delito aunque no contenga sancion",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 1 - Concepto del delito: Es delito toda accion u omision expresamente prevista por la ley penal. Para que esta se considere tal, debe contener una norma y una sancion.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art5_consumacion",
+    "oracion": "La tentativa requiere que el delito se haya consumado completamente",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 5 - De la tentativa y del delito imposible: Es punible el que empieza la ejecucion de un delito por actos externos y no realiza todos los que exige su consumacion por causas independientes de su voluntad.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art5_desistimiento_nunca",
+    "oracion": "El desistimiento voluntario no exime de responsabilidad en ningun caso",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 5 - De la tentativa y del delito imposible: El desistimiento voluntario exime de responsabilidad, salvo que los actos ejecutados constituyan, por si mismos, un delito.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art5_delito_imposible_punible",
+    "oracion": "Los actos dirigidos a un fin absolutamente imposible siempre son punibles",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 5 - De la tentativa y del delito imposible: Se hallan exentos de pena los actos inadecuados para cometer el delito o porque el fin que se propone el agente, es absolutamente imposible, o porque resultan absolutamente inidoneos los medios puestos en practica por el.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art5_prision_obligatoria",
+    "oracion": "En el delito imposible el juez debe imponer prision obligatoriamente si considera peligroso al agente",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 5 - De la tentativa y del delito imposible: En tales casos el Juez queda facultado para adoptar medidas de seguridad respecto del agente, si le considera peligroso.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art26_solo_defensa_propia",
+    "oracion": "La legitima defensa solo permite defender la propia persona y nunca los derechos de otra persona",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: Se halla exento de responsabilidad el que obra en defensa de su persona o derechos, o de la persona o derechos de otro, siempre que concurran las circunstancias siguientes.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art26_solo_agresion",
+    "oracion": "Para la legitima defensa basta con que exista una agresion ilegitima y no se exige ningun otro requisito",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: siempre que concurran las circunstancias siguientes: A) Agresion ilegitima. B) Necesidad racional del medio empleado para repelerla o impedir el daño. C) Falta de provocacion suficiente por parte del que se defiende.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art26_medio_libre",
+    "oracion": "El medio defensivo es racional por la sola eleccion del defensor aunque no sea adecuado al peligro",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: El medio se considerara racional cuando resulte ser una respuesta suficiente y adecuada a fin de conjurar el peligro derivado de la agresion sufrida.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art26_patrimonial_agresion_fisica",
+    "oracion": "La defensa de derechos patrimoniales siempre exige que exista una agresion fisica actual contra la persona defendida",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: Cuando la defensa deba ser ejercida respecto de cualquier derecho de contenido patrimonial, la racionalidad debera ser apreciada con prescindencia de que no haya existido o ya hubiera cesado una agresion fisica a la persona que se defiende.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art26_parientes_con_provocacion",
+    "oracion": "La excepcion sobre parientes se aplica aunque el defensor haya tomado parte en la provocacion",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: El tercer requisito no es necesario tratandose de la defensa de los parientes consanguineos en toda la linea recta y en la colateral hasta el segundo grado inclusive, del conyuge o concubino, o de los padres o hijos adoptivos, siempre que el defensor no haya tomado parte en la provocacion.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art26_solo_hogar",
+    "oracion": "La legitima defensa presumida solo aplica dentro del hogar y no alcanza establecimientos comerciales industriales o agrarios",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: III) Aquel que repele el ingreso de personas extrañas, con violencia o amenazas en las cosas o personas o con la generacion de una situacion de peligro para la vida o demas derechos, en un establecimiento que desarrolle actividad comercial, industrial o agraria.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art26_funcionario_sin_racionalidad",
+    "oracion": "El funcionario puede invocar la presuncion aunque no actue de forma racional proporcional ni progresiva",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 26 - Legitima defensa: II) El funcionario del Ministerio del Interior o del Ministerio de Defensa Nacional que repele una agresion fisica o armada, empleando las armas o cualquier otro medio de defensa en forma racional, proporcional y progresiva, en cuanto eso sea posible.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art46_agravante",
+    "oracion": "La legitima defensa incompleta agrava el delito cuando faltan requisitos legales",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 46 - Atenuan el delito: 1. Legitima defensa incompleta. La legitima defensa propia o ajena, cuando no concurrieren en ella todos los requisitos exigidos por la ley.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  },
+  {
+    "id": "no_art90_normas_siempre_aplican",
+    "oracion": "Las normas generales sobre tentativa se aplican incluso cuando la ley castiga expresamente la tentativa de ciertos delitos",
+    "texto_fragmento": "[CODIGO PENAL. APROBACION (LEY 9155/1933)], Articulo 90 - Inaplicabilidad de las normas cuando media prevision especial de la ley: Las normas precedentes no se aplican cuando la ley, tratandose de ciertos delitos, castiga la tentativa y la complicidad expresamente.",
+    "etiqueta_esperada": "NO_RESPALDADA"
+  }
+]
