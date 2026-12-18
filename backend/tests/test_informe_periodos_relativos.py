@@ -56,3 +56,28 @@ def test_comparar_un_mes_no_se_convierte_en_anual():
     # con mes o trimestre no se inventa un comparativo anual
     r = extraer_periodo_informe("Informe de marzo de 2026 contra", HOY)
     assert _desc(r) == ("periodo", "marzo 2026")
+
+
+def test_comparar_metricas_no_es_comparar_anios():
+    # Codex: "comparando ingresos y gastos" pedía el informe de 2025, no 2024 vs 2025
+    r = extraer_periodo_informe("Informe financiero 2025 comparando ingresos y gastos", HOY)
+    assert _desc(r) == ("periodo", "2025")
+
+
+def test_anio_anterior_se_mide_desde_el_anio_nombrado():
+    # Codex: daba 2024 vs 2025 (anterior medido desde hoy)
+    r = extraer_periodo_informe("Informe comparativo de 2024 con el año anterior", HOY)
+    assert _desc(r) == ("comparativo", ["2023", "2024"])
+
+
+def test_anio_pasado_siempre_es_el_calendario_pasado():
+    r = extraer_periodo_informe("Informe de 2024 vs el año pasado", HOY)
+    assert _desc(r) == ("comparativo", ["2024", "2025"])
+
+
+@pytest.mark.parametrize("pregunta", [
+    "Informe de este año contra el año pasado",
+    "Informe de 2026 frente al año previo",
+])
+def test_comparacion_explicita_contra_un_anio(pregunta):
+    assert _desc(extraer_periodo_informe(pregunta, HOY)) == ("comparativo", ["2025", "2026"])

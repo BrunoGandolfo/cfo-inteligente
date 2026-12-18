@@ -111,20 +111,34 @@ def es_pregunta_informe(pregunta: str) -> bool:
 # cuando no hay otra referencia (antes, "informe del año pasado" daba este año).
 _ANIOS_RELATIVOS = [
     ("año antepasado", -2), ("ano antepasado", -2),
-    ("año pasado", -1), ("ano pasado", -1), ("año anterior", -1), ("ano anterior", -1),
+    ("año pasado", -1), ("ano pasado", -1),
     ("este año", 0), ("este ano", 0), ("año actual", 0), ("ano actual", 0),
     ("año en curso", 0), ("ano en curso", 0),
 ]
 
-# Pedido explícito de comparar: con un solo año mencionado, se compara contra el anterior.
-_COMPARACION = re.compile(r"\b(comparativ\w*|compar\w*|vs\.?|versus|contra|frente a)\b")
+# "Anterior"/"previo" se miden desde el año nombrado en la pregunta, si hay
+# uno ("comparativo de 2024 con el año anterior" = 2023); si no, desde hoy.
+# "El año pasado", en cambio, siempre es el año calendario pasado.
+_ANIOS_CONTEXTUALES = [("año anterior", -1), ("ano anterior", -1), ("año previo", -1), ("ano previo", -1)]
+
+# Intención de comparar AÑOS (no métricas): el informe comparativo, o una
+# comparación explícita contra un año ("vs el anterior", "con el año
+# pasado"). "Informe 2025 comparando ingresos y gastos" no es comparativo.
+_COMPARACION = re.compile(
+    r"\bcomparativ[oa]s?\b"
+    r"|\b(?:vs\.?|versus|contra|frente a|con)\s+(?:el\s+|al\s+)?(?:a[ñn]o\s+)?(?:anterior|pasado|previo)\b"
+)
 
 
 def _anios_mencionados(p: str, hoy: date) -> list[int]:
     """Años de la pregunta (explícitos y relativos), sin repetir, en el orden en que aparecen."""
-    encontrados = [(m.start(), int(m.group(1))) for m in re.finditer(r"\b(20[2-3]\d)\b", p)]
+    explicitos = [(m.start(), int(m.group(1))) for m in re.finditer(r"\b(20[2-3]\d)\b", p)]
+    encontrados = list(explicitos)
     for frase, delta in _ANIOS_RELATIVOS:
         encontrados += [(m.start(), hoy.year + delta) for m in re.finditer(re.escape(frase), p)]
+    ancla = explicitos[0][1] if explicitos else hoy.year
+    for frase, delta in _ANIOS_CONTEXTUALES:
+        encontrados += [(m.start(), ancla + delta) for m in re.finditer(re.escape(frase), p)]
     anios = []
     for _, anio in sorted(encontrados):
         if anio not in anios:
