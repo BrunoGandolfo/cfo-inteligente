@@ -419,7 +419,7 @@ class TestGetOperaciones:
     
     def test_listar_operaciones_vacio(self, client_con_socio, mock_db):
         """Sin operaciones debe retornar lista vacía"""
-        mock_db.query.return_value.options.return_value.filter.return_value.order_by.return_value.limit.return_value.all.return_value = []
+        mock_db.query.return_value.options.return_value.filter.return_value.order_by.return_value.offset.return_value.limit.return_value.all.return_value = []
         
         response = client_con_socio.get("/api/operaciones/")
         assert response.status_code == 200
@@ -427,7 +427,7 @@ class TestGetOperaciones:
     
     def test_listar_operaciones_con_resultados(self, client_con_socio, mock_db, operacion_mock):
         """Con operaciones debe retornar lista formateada"""
-        mock_db.query.return_value.options.return_value.filter.return_value.order_by.return_value.limit.return_value.all.return_value = [operacion_mock]
+        mock_db.query.return_value.options.return_value.filter.return_value.order_by.return_value.offset.return_value.limit.return_value.all.return_value = [operacion_mock]
         
         response = client_con_socio.get("/api/operaciones/")
         assert response.status_code == 200
@@ -438,7 +438,7 @@ class TestGetOperaciones:
     
     def test_listar_operaciones_limit_custom(self, client_con_socio, mock_db):
         """Debe respetar el parámetro limit"""
-        mock_db.query.return_value.options.return_value.filter.return_value.order_by.return_value.limit.return_value.all.return_value = []
+        mock_db.query.return_value.options.return_value.filter.return_value.order_by.return_value.offset.return_value.limit.return_value.all.return_value = []
         
         response = client_con_socio.get("/api/operaciones/?limit=50")
         assert response.status_code == 200

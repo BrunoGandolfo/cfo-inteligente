@@ -3,12 +3,14 @@ import axiosClient from '../services/api/axiosClient';
 import { formatISO } from 'date-fns';
 import { useFilters } from './useFilters';
 
-export function useChartData() {
+/** @param {{activo?: boolean}} opciones activo=false no pide nada (p. ej. usuarios que no son socios). */
+export function useChartData({ activo = true } = {}) {
   const { from, to, localidad, version } = useFilters();
   const [loading, setLoading] = useState(true);
   const [operaciones, setOperaciones] = useState([]);
 
   useEffect(() => {
+    if (!activo) { setOperaciones([]); setLoading(false); return; }
     const fetchChartData = async () => {
       try {
         setLoading(true);
@@ -27,7 +29,7 @@ export function useChartData() {
       }
     };
     fetchChartData();
-  }, [from, to, localidad, version]);
+  }, [from, to, localidad, version, activo]);
 
   return { operaciones, loading };
 }

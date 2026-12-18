@@ -5,12 +5,10 @@ import { FilterProvider } from '../../context/FilterContext';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import ChatPanel from '../chat/ChatPanel';
-import OperationsPanel from '../operations/OperationsPanel';
 import MobileNav from './MobileNav';
 
 export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle }) {
   const [chatOpen, setChatOpen] = useState(false);
-  const [opsOpen, setOpsOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
@@ -28,10 +26,11 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
                 currentPage === 'contable' ? 'Contable' :
                 currentPage === 'expedientes' ? 'Expedientes' :
                 currentPage === 'casos' ? 'Casos' :
+                currentPage === 'operaciones' ? 'Operaciones' :
                 'Dashboard'
               }
               onChatToggle={() => setChatOpen(!chatOpen)}
-              onOpsToggle={() => setOpsOpen(!opsOpen)}
+              onOpsToggle={() => onNavigate?.('operaciones')}
               onSoporteToggle={() => onNavigate?.('soporte')}
               onDashboardToggle={() => onNavigate?.('dashboard')}
               onIndicadoresToggle={() => onNavigate?.('indicadores')}
@@ -45,15 +44,11 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
               <div className="max-w-[1240px] mx-auto w-full">{children}</div>
             </main>
             <ChatPanel isOpen={chatOpen} onClose={() => setChatOpen(false)} />
-            <OperationsPanel 
-              isOpen={opsOpen} 
-              onClose={() => setOpsOpen(false)}
-            />
             <MobileNav
               isOpen={mobileNavOpen}
               onClose={() => setMobileNavOpen(false)}
               onChatToggle={() => setChatOpen(!chatOpen)}
-              onOpsToggle={() => setOpsOpen(!opsOpen)}
+              onOpsToggle={() => onNavigate?.('operaciones')}
               onSoporteToggle={() => { setMobileNavOpen(false); onNavigate?.('soporte'); }}
               onIndicadoresToggle={() => { setMobileNavOpen(false); onNavigate?.('indicadores'); }}
               onExpedientesToggle={() => { setMobileNavOpen(false); onNavigate?.('expedientes'); }}

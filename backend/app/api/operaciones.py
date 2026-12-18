@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import desc
+from sqlalchemy import desc, or_
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from uuid import UUID
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.models.operacion import Operacion
+from app.models.operacion import Operacion, TipoOperacion
 from app.models.cliente import Cliente
 from app.models.proveedor import Proveedor
 from app.models import AccionActividad, Usuario
@@ -42,6 +42,9 @@ def get_operaciones(
     fecha_desde: date | None = Query(None),
     fecha_hasta: date | None = Query(None),
     localidad: str | None = Query(None),
+    tipo: TipoOperacion | None = Query(None),
+    buscar: str | None = Query(None, max_length=100),
+    offset: int = Query(0, ge=0),
 ):
     """
     Listar operaciones con todos los campos necesarios.
@@ -59,6 +62,18 @@ def get_operaciones(
         query = query.filter(Operacion.fecha <= fecha_hasta)
     if localidad and localidad != 'Todas':
         query = query.filter(Operacion.localidad == localidad.upper())
+    if tipo:
+        query = query.filter(Operacion.tipo_operacion == tipo)
+    if buscar and buscar.strip():
+        # ILIKE con parámetro enlazado; % y _ del usuario se escapan para que
+        # busquen el carácter literal y no actúen como comodines.
+        texto = buscar.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        patron = "%" + texto + "%"
+        query = query.filter(or_(
+            Operacion.cliente.ilike(patron, escape="\\"),
+            Operacion.proveedor.ilike(patron, escape="\\"),
+            Operacion.descripcion.ilike(patron, escape="\\"),
+        ))
 
     # Usuarios con acceso restringido solo ven operaciones del área Contable
     if _es_usuario_solo_contable(current_user.email):
@@ -66,6 +81,7 @@ def get_operaciones(
 
     operaciones = query\
         .order_by(desc(Operacion.fecha), desc(Operacion.created_at))\
+        .offset(offset)\
         .limit(limit)\
         .all()
     

@@ -1,13 +1,8 @@
 import PropTypes from 'prop-types';
 import { formatDateShort, formatMoney } from '../../utils/formatters';
 import { iniciales } from '../../utils/agregados';
-
-const TIPOS = {
-  INGRESO: { texto: 'Ingreso', clase: 'text-success bg-success/10', signo: '+' },
-  GASTO: { texto: 'Gasto', clase: 'text-danger bg-danger/10', signo: '−' },
-  RETIRO: { texto: 'Retiro', clase: 'text-warning bg-warning/10', signo: '−' },
-  DISTRIBUCION: { texto: 'Distribución', clase: 'text-distribucion bg-distribucion/10', signo: '−' },
-};
+import { TIPOS, claveTipo, montoTotal } from '../../utils/operaciones';
+import TipoChip from '../operations/TipoChip';
 
 const concepto = (op) => op.descripcion || op.cliente || op.proveedor || '—';
 const localidadLegible = (l) => (l ? l.charAt(0) + l.slice(1).toLowerCase() : '—');
@@ -41,21 +36,17 @@ export function UltimasOperaciones({ operaciones, moneda, onVerTodas }) {
             </thead>
             <tbody>
               {filas.map((op) => {
-                const clave = (op.tipo_operacion || '').toUpperCase();
-                const tipo = TIPOS[clave] || { texto: op.tipo_operacion, clase: 'text-text-secondary bg-surface-alt', signo: '' };
-                // total_pesificado / total_dolarizado: únicos totales válidos multi-moneda.
-                // En retiros y distribuciones, monto_uyu y monto_usd son partes distintas del pago.
-                const monto = moneda === 'USD' ? op.total_dolarizado : op.total_pesificado;
+                const clave = claveTipo(op);
                 return (
                   <tr key={op.id} className="[&>td]:border-t [&>td]:border-border">
                     <td className="tabular-nums py-3 pl-5 pr-3 text-text-secondary">{op.fecha ? formatDateShort(op.fecha) : '—'}</td>
-                    <td className="py-3 px-3"><span className={`text-xs font-semibold rounded px-1.5 py-0.5 ${tipo.clase}`}>{tipo.texto}</span></td>
+                    <td className="py-3 px-3"><TipoChip op={op} /></td>
                     <td className="py-3 px-3 text-text-primary truncate max-w-[280px]" title={concepto(op)}>{concepto(op)}</td>
                     <td className="py-3 px-3 text-text-secondary">{op.area?.nombre || '—'}</td>
                     <td className="py-3 px-3 text-text-secondary">{localidadLegible(op.localidad)}</td>
                     <td className="py-3 px-3 text-text-secondary" title={op.cargado_por || 'Cargada antes del registro de actividad'}>{iniciales(op.cargado_por)}</td>
                     <td className={`tabular-nums py-3 pr-5 pl-3 text-right font-semibold ${clave === 'INGRESO' ? 'text-success' : 'text-text-primary'}`}>
-                      {tipo.signo} {formatMoney(monto, moneda)}
+                      {TIPOS[clave]?.signo} {formatMoney(montoTotal(op, moneda), moneda)}
                     </td>
                   </tr>
                 );
