@@ -2,18 +2,18 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { ThemeProvider } from '../../context/ThemeContext';
 import { FilterProvider } from '../../context/FilterContext';
+import { CFOChatProvider } from '../../context/CFOChatContext';
 import Header from './Header';
 import Sidebar from './Sidebar';
-import ChatPanel from '../chat/ChatPanel';
 import MobileNav from './MobileNav';
 
 export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle }) {
-  const [chatOpen, setChatOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
     <ThemeProvider>
       <FilterProvider>
+        <CFOChatProvider>
         <div className="min-h-screen bg-bg">
           <Header onMobileMenuToggle={() => setMobileNavOpen(true)} />
           <div className={`${localStorage.getItem('esSocio') === 'true' ? 'pt-16' : 'pt-20'} lg:pl-[232px] flex`}>
@@ -27,9 +27,10 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
                 currentPage === 'expedientes' ? 'Expedientes' :
                 currentPage === 'casos' ? 'Casos' :
                 currentPage === 'operaciones' ? 'Operaciones' :
+                currentPage === 'cfo' ? 'CFO AI' :
                 'Dashboard'
               }
-              onChatToggle={() => setChatOpen(!chatOpen)}
+              onChatToggle={() => onNavigate?.('cfo')}
               onOpsToggle={() => onNavigate?.('operaciones')}
               onSoporteToggle={() => onNavigate?.('soporte')}
               onDashboardToggle={() => onNavigate?.('dashboard')}
@@ -43,11 +44,10 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
             <main className="flex-1 min-w-0 px-4 py-6 lg:px-8 lg:py-7 overflow-y-auto">
               <div className="max-w-[1240px] mx-auto w-full">{children}</div>
             </main>
-            <ChatPanel isOpen={chatOpen} onClose={() => setChatOpen(false)} />
             <MobileNav
               isOpen={mobileNavOpen}
               onClose={() => setMobileNavOpen(false)}
-              onChatToggle={() => setChatOpen(!chatOpen)}
+              onChatToggle={() => { setMobileNavOpen(false); onNavigate?.('cfo'); }}
               onOpsToggle={() => onNavigate?.('operaciones')}
               onSoporteToggle={() => { setMobileNavOpen(false); onNavigate?.('soporte'); }}
               onIndicadoresToggle={() => { setMobileNavOpen(false); onNavigate?.('indicadores'); }}
@@ -60,6 +60,7 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
             />
           </div>
         </div>
+        </CFOChatProvider>
       </FilterProvider>
     </ThemeProvider>
   );

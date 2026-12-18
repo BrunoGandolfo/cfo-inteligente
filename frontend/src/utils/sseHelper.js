@@ -1,26 +1,31 @@
+/**
+ * Un evento SSE crudo → { event, data }. Sigue el estándar: de cada renglón
+ * "data:" se quita UN espacio inicial y nada más. Un trim() acá borraba los
+ * espacios entre palabras del streaming ("Estemeslarentabilidad…").
+ */
 export function parseSSEEvent(rawEvent) {
   if (!rawEvent?.trim()) {
     return null;
   }
 
-  const lines = rawEvent.split('\n');
   let event = 'message';
   const dataLines = [];
 
-  for (const line of lines) {
+  for (const crudo of rawEvent.split('\n')) {
+    const line = crudo.endsWith('\r') ? crudo.slice(0, -1) : crudo;
     if (line.startsWith('event:')) {
       event = line.slice(6).trim();
     } else if (line.startsWith('data:')) {
-      dataLines.push(line.slice(5).trim());
+      const valor = line.slice(5);
+      dataLines.push(valor.startsWith(' ') ? valor.slice(1) : valor);
     }
   }
 
-  const data = dataLines.join('\n');
-  if (!data) {
+  if (dataLines.length === 0) {
     return null;
   }
 
-  return { event, data };
+  return { event, data: dataLines.join('\n') };
 }
 
 export async function readSSEStream(stream, onEvent) {

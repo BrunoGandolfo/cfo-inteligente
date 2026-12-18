@@ -55,8 +55,12 @@ def sse_format(event: str, data: dict | str) -> str:
     if not isinstance(data, str):
         data = json.dumps(data, ensure_ascii=False, default=str)
     
+    # split("\n") y no splitlines(): un salto de línea al final del texto
+    # tiene que viajar (como un renglón "data:" vacío) o el cliente lo pierde
+    # y las tablas del markdown llegan pegadas. Los espacios de las puntas
+    # también viajan: el cliente solo quita el espacio que sigue a "data:".
     lines = [f"event: {event}"]
-    for line in data.splitlines() or [""]:
+    for line in data.replace("\r\n", "\n").split("\n"):
         lines.append(f"data: {line}")
     lines.append("")
     
