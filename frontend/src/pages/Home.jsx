@@ -139,15 +139,15 @@ export default function Home({ onLoginSuccess }) {
   const authFieldWithIconClass = 'w-full pl-10 pr-4 py-3 bg-surface-alt border border-border rounded-lg text-text-primary placeholder:text-text-muted focus:outline-none transition';
 
   return (
-    <div className="dark min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+    <div className="dark min-h-screen bg-bg bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgb(var(--color-accent)/0.14),transparent)]">
       {/* Header */}
       <header className="border-b border-border/60 backdrop-blur">
         <div className="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
           <div></div>
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
             </span>
             <span className="text-sm text-text-secondary">Sistema Online</span>
           </div>
@@ -174,15 +174,15 @@ export default function Home({ onLoginSuccess }) {
             {/* Security badges */}
             <div className="flex flex-wrap gap-4">
               <div className="flex items-center gap-2 text-sm text-text-muted">
-                <Shield className="w-4 h-4 text-green-500" />
+                <Shield className="w-4 h-4 text-success" />
                 <span>Encriptación SSL</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-text-muted">
-                <Lock className="w-4 h-4 text-green-500" />
+                <Lock className="w-4 h-4 text-success" />
                 <span>Acceso Seguro</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-text-muted">
-                <CheckCircle className="w-4 h-4 text-green-500" />
+                <CheckCircle className="w-4 h-4 text-success" />
                 <span>Respaldos Diarios</span>
               </div>
             </div>
@@ -257,7 +257,7 @@ export default function Home({ onLoginSuccess }) {
                   <button 
                     type="button"
                     onClick={() => setShowHelp(!showHelp)}
-                    className="text-sm text-blue-400 hover:text-blue-300"
+                    className="text-sm text-accent hover:text-accent-hover"
                   >
                     ¿Olvidaste tu contraseña?
                   </button>
@@ -272,7 +272,7 @@ export default function Home({ onLoginSuccess }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium rounded-lg hover:from-blue-700 hover:to-blue-800 hover:shadow-lg hover:shadow-blue-500/20 transition-all duration-200 disabled:opacity-50"
+                  className="w-full py-3 bg-accent text-white font-medium rounded-lg hover:bg-accent-hover hover:shadow-lg hover:shadow-accent/20 transition-all duration-200 disabled:opacity-50"
                 >
                   {loading ? 'Ingresando...' : 'Ingresar al Sistema'}
                 </button>
@@ -356,7 +356,7 @@ export default function Home({ onLoginSuccess }) {
                 <button
                   type="submit"
                   disabled={registerLoading}
-                  className="w-full py-3 bg-gradient-to-r from-green-600 to-green-700 text-white font-medium rounded-lg hover:from-green-700 hover:to-green-800 transition disabled:opacity-50"
+                  className="w-full py-3 bg-success-solid text-white font-medium rounded-lg hover:bg-success-solid/90 transition disabled:opacity-50"
                 >
                   {registerLoading ? 'Creando cuenta...' : 'Crear Cuenta'}
                 </button>
@@ -375,9 +375,9 @@ export default function Home({ onLoginSuccess }) {
         <div className="flex justify-center">
           <button
             onClick={() => setShowChangePassword(!showChangePassword)}
-            className="flex items-center gap-2 px-6 py-3 rounded-full bg-amber-500/10 border border-amber-500/30 text-sm text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/50 transition-colors"
+            className="flex items-center gap-2 px-6 py-3 rounded-full bg-warning/10 border border-warning/30 text-sm text-warning hover:bg-warning/20 hover:border-warning/50 transition-colors"
           >
-            <Lock className="w-4 h-4 text-amber-400" />
+            <Lock className="w-4 h-4 text-warning" />
             <span>¿Necesitás cambiar tu contraseña?</span>
           </button>
         </div>
@@ -388,7 +388,7 @@ export default function Home({ onLoginSuccess }) {
             <div className="bg-surface/80 border border-border rounded-2xl p-8 backdrop-blur">
               <form onSubmit={handleChangePassword} className="space-y-6">
                 {changePasswordError ? (
-                  <div className="p-3 bg-red-900/30 border border-red-700 rounded-lg text-sm text-red-300">
+                  <div className="p-3 bg-danger/15 border border-danger rounded-lg text-sm text-danger">
                     {changePasswordError}
                   </div>
                 ) : null}
@@ -481,7 +481,7 @@ export default function Home({ onLoginSuccess }) {
                   <button
                     type="submit"
                     disabled={changePasswordLoading}
-                    className="flex-1 py-3 px-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white font-medium rounded-lg hover:from-amber-600 hover:to-amber-700 transition disabled:opacity-50"
+                    className="flex-1 py-3 px-4 bg-warning-solid text-white font-medium rounded-lg hover:bg-warning-solid/90 transition disabled:opacity-50"
                   >
                     {changePasswordLoading ? 'Cambiando...' : 'Cambiar contraseña'}
                   </button>
@@ -499,12 +499,12 @@ export default function Home({ onLoginSuccess }) {
         </h2>
         <div className="grid md:grid-cols-4 gap-6">
           <div className="bg-surface/60 border border-border rounded-xl p-6 hover:bg-surface/80 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
-            <FileText className="w-10 h-10 text-blue-500 mb-4" />
+            <FileText className="w-10 h-10 text-accent mb-4" />
             <h3 className="font-semibold text-text-primary mb-2">Registro de Operaciones</h3>
             <p className="text-sm text-text-secondary">18+ operaciones procesadas diariamente</p>
           </div>
           <div className="bg-surface/60 border border-border rounded-xl p-6 hover:bg-surface/80 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
-            <BarChart3 className="w-10 h-10 text-green-500 mb-4" />
+            <BarChart3 className="w-10 h-10 text-success mb-4" />
             <h3 className="font-semibold text-text-primary mb-2">Análisis en Tiempo Real</h3>
             <p className="text-sm text-text-secondary">3 gráficos interactivos con datos actualizados</p>
           </div>
@@ -514,7 +514,7 @@ export default function Home({ onLoginSuccess }) {
             <p className="text-sm text-text-secondary">Powered by AI (próximamente)</p>
           </div>
           <div className="bg-surface/60 border border-border rounded-xl p-6 hover:bg-surface/80 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
-            <Users className="w-10 h-10 text-orange-500 mb-4" />
+            <Users className="w-10 h-10 text-warning mb-4" />
             <h3 className="font-semibold text-text-primary mb-2">Multi-usuario</h3>
             <p className="text-sm text-text-secondary">9 usuarios con permisos diferenciados</p>
           </div>

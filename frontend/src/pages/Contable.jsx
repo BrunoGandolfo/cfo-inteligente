@@ -108,8 +108,8 @@ function Contable() {
     return (
       <div className="max-w-2xl mx-auto mt-12">
         <div className="bg-surface rounded-lg shadow p-8 border border-border text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 mb-4">
-            <Calculator className="w-6 h-6 text-red-600 dark:text-red-400" />
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-danger/10 mb-4">
+            <Calculator className="w-6 h-6 text-danger" />
           </div>
           <h1 className="text-xl font-semibold text-text-primary mb-2">
             Acceso restringido

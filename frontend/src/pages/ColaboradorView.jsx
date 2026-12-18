@@ -72,11 +72,11 @@ function ColaboradorView() {
         {/* Tarjeta Ingreso */}
         <button
           onClick={() => setShowIngreso(true)}
-          className="group p-8 rounded-xl border-2 transition-all duration-200 bg-surface border-border hover:border-emerald-500 hover:shadow-lg"
+          className="group p-8 rounded-xl border-2 transition-all duration-200 bg-surface border-border hover:border-success hover:shadow-lg"
         >
           <div className="flex flex-col items-center text-center">
-            <div className="p-4 rounded-full mb-4 bg-emerald-50 dark:bg-emerald-900/30">
-              <ArrowUpCircle className="w-10 h-10 text-emerald-500" />
+            <div className="p-4 rounded-full mb-4 bg-success/10">
+              <ArrowUpCircle className="w-10 h-10 text-success" />
             </div>
             <h3 className="text-xl font-semibold mb-2 text-text-primary">
               Registrar Ingreso
@@ -90,11 +90,11 @@ function ColaboradorView() {
         {/* Tarjeta Gasto */}
         <button
           onClick={() => setShowGasto(true)}
-          className="group p-8 rounded-xl border-2 transition-all duration-200 bg-surface border-border hover:border-red-500 hover:shadow-lg"
+          className="group p-8 rounded-xl border-2 transition-all duration-200 bg-surface border-border hover:border-danger hover:shadow-lg"
         >
           <div className="flex flex-col items-center text-center">
-            <div className="p-4 rounded-full mb-4 bg-red-50 dark:bg-red-900/30">
-              <ArrowDownCircle className="w-10 h-10 text-red-500" />
+            <div className="p-4 rounded-full mb-4 bg-danger/10">
+              <ArrowDownCircle className="w-10 h-10 text-danger" />
             </div>
             <h3 className="text-xl font-semibold mb-2 text-text-primary">
               Registrar Gasto
@@ -110,8 +110,8 @@ function ColaboradorView() {
       <div className="w-full max-w-2xl">
         <div className="rounded-xl border bg-surface border-border shadow-sm p-8">
           <div className="flex flex-col items-center text-center">
-            <div className="p-3 rounded-full mb-4 bg-blue-50 dark:bg-blue-900/20">
-              <CalendarCheck className="w-8 h-8 text-blue-500 dark:text-blue-400" />
+            <div className="p-3 rounded-full mb-4 bg-accent/10">
+              <CalendarCheck className="w-8 h-8 text-accent" />
             </div>
             <p className="text-sm font-medium text-text-secondary mb-2">
               Operaciones este mes
@@ -141,38 +141,38 @@ function ColaboradorView() {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
               {/* Indicadores económicos - VERDE */}
-              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-emerald-500">
+              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-success">
                 <p className="text-[10px] font-mono text-text-muted uppercase">UI</p>
-                <p className="text-lg font-mono font-bold text-emerald-400 tabular-nums">
+                <p className="text-lg font-mono font-bold text-success tabular-nums">
                   {indicadores?.ui?.valor?.toFixed(4) || '--'}
                 </p>
               </div>
               
-              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-emerald-500">
+              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-success">
                 <p className="text-[10px] font-mono text-text-muted uppercase">UR</p>
-                <p className="text-lg font-mono font-bold text-emerald-400 tabular-nums">
+                <p className="text-lg font-mono font-bold text-success tabular-nums">
                   {indicadores?.ur?.valor?.toLocaleString('es-UY') || '--'}
                 </p>
               </div>
               
-              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-emerald-500">
+              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-success">
                 <p className="text-[10px] font-mono text-text-muted uppercase">BPC</p>
-                <p className="text-lg font-mono font-bold text-emerald-400 tabular-nums">
+                <p className="text-lg font-mono font-bold text-success tabular-nums">
                   {indicadores?.bpc?.valor?.toLocaleString('es-UY') || '--'}
                 </p>
               </div>
               
-              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-emerald-500">
+              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-success">
                 <p className="text-[10px] font-mono text-text-muted uppercase">Inflación</p>
-                <p className="text-lg font-mono font-bold text-emerald-400 tabular-nums">
+                <p className="text-lg font-mono font-bold text-success tabular-nums">
                   {indicadores?.inflacion?.valor?.toFixed(1) || '--'}%
                 </p>
               </div>
               
               {/* Cotizaciones - NARANJA Bloomberg */}
-              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-orange-500">
+              <div className="bg-surface rounded-lg p-3 text-center border-l-2 border-warning">
                 <p className="text-[10px] font-mono text-text-muted uppercase">USD</p>
-                <p className="text-lg font-mono font-bold text-orange-400 tabular-nums">
+                <p className="text-lg font-mono font-bold text-warning tabular-nums">
                   {indicadores?.cotizaciones?.usd?.venta?.toFixed(2) || '--'}
                 </p>
               </div>

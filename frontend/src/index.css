@@ -3,65 +3,109 @@
 @tailwind utilities;
 
 @layer base {
-  /* Tipografía profesional sistema financiero */
+  /* Tipografía: Inter con variantes de dígitos legibles.
+     cv11 = "a" de un piso, ss01 = dígitos abiertos (6, 9 más claros).
+     Los números tabulares (mismo ancho para todos los dígitos) se
+     aplican solo donde hay cifras: ver el bloque "Números tabulares". */
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv11" 1, "ss01" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
+  /* ─────────────────────────────────────────────────────────────
+     DESIGN TOKENS (un solo lugar para todo el aspecto visual)
+     Formato "R G B" para poder usar opacidad: bg-accent/10.
+     Criterio (estado del arte en interfaces financieras 2026):
+     - Neutros fríos y sobrios; un único color de acento.
+     - El color se reserva para significado: verde = ingreso,
+       rojo = gasto, ámbar = alerta. Nada de colores decorativos.
+     - Modo oscuro sin negro puro (cansa la vista y "borronea"
+       el texto) y con acentos menos saturados.
+     - Contraste de texto AA (4.5:1) en ambos modos.
+     ───────────────────────────────────────────────────────────── */
   :root {
+    color-scheme: light;
+    --color-bg: 246 247 249;
     --color-surface: 255 255 255;
-    --color-surface-alt: 248 250 252;
-    --color-bg: 249 250 251;
-    --color-text-primary: 17 24 39;
-    --color-text-secondary: 107 114 128;
-    --color-text-muted: 156 163 175;
-    --color-border: 229 231 235;
-    --color-border-strong: 209 213 219;
-    --color-accent: 30 58 138;
-    --color-accent-hover: 29 78 216;
-    --color-accent-soft: 219 234 254;
-    --color-success: 16 185 129;
-    --color-danger: 239 68 68;
-    --color-warning: 245 158 11;
-    --color-info: 59 130 246;
-    --color-retiro: 59 130 246;
-    --color-distribucion: 139 92 246;
+    --color-surface-alt: 243 244 247;
+    --color-text-primary: 15 17 21;
+    --color-text-secondary: 82 88 102;
+    --color-text-muted: 128 134 147;
+    --color-border: 229 231 236;
+    --color-border-strong: 208 212 220;
+    --color-accent: 59 91 219;
+    --color-accent-hover: 47 75 196;
+    --color-accent-soft: 236 240 255;
+    --color-success: 4 120 87;
+    --color-danger: 196 30 58;
+    --color-warning: 180 83 9;
+    --color-info: 2 110 193;
+    --color-retiro: 14 116 144;
+    --color-distribucion: 109 40 217;
+    --color-success-solid: 4 120 87;
+    --color-danger-solid: 196 30 58;
+    --color-warning-solid: 180 83 9;
+    --color-info-solid: 2 110 193;
+    --color-chart-neutral: 148 155 168;
+    --color-chart-grid: 229 231 236;
+    --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.05);
+    --shadow-elevated: 0 12px 32px -12px rgb(16 24 40 / 0.18);
   }
 
   .dark {
-    --color-surface: 15 23 42;
-    --color-surface-alt: 30 41 59;
-    --color-bg: 2 6 23;
-    --color-text-primary: 248 250 252;
-    --color-text-secondary: 148 163 184;
-    --color-text-muted: 100 116 139;
-    --color-border: 30 41 59;
-    --color-border-strong: 51 65 85;
-    --color-accent: 59 130 246;
-    --color-accent-hover: 96 165 250;
-    --color-accent-soft: 30 58 138;
-    --color-success: 52 211 153;
-    --color-danger: 248 113 113;
-    --color-warning: 251 191 36;
+    color-scheme: dark;
+    --color-bg: 10 11 14;
+    --color-surface: 17 19 23;
+    --color-surface-alt: 25 28 33;
+    --color-text-primary: 236 237 240;
+    --color-text-secondary: 160 166 178;
+    --color-text-muted: 112 119 132;
+    --color-border: 35 39 46;
+    --color-border-strong: 52 57 66;
+    --color-accent: 92 116 240;
+    --color-accent-hover: 120 141 250;
+    --color-accent-soft: 29 35 64;
+    --color-success: 52 199 140;
+    --color-danger: 248 113 133;
+    --color-warning: 245 176 66;
     --color-info: 96 165 250;
-    --color-retiro: 96 165 250;
+    --color-retiro: 77 182 214;
     --color-distribucion: 167 139 250;
+    /* Fondos llenos con texto blanco: en oscuro se usa un tono más
+       profundo que el del texto, para que el blanco siga leyéndose. */
+    --color-success-solid: 4 120 87;
+    --color-danger-solid: 190 18 60;
+    --color-warning-solid: 180 83 9;
+    --color-info-solid: 2 110 193;
+    --color-chart-neutral: 112 119 132;
+    --color-chart-grid: 35 39 46;
+    --shadow-card: 0 0 0 0 transparent;
+    --shadow-elevated: 0 16px 40px -12px rgb(0 0 0 / 0.6);
   }
-  
+
   body {
-    @apply antialiased;
+    @apply antialiased bg-bg text-text-primary;
   }
-  
+
+  /* Títulos y cifras grandes: un poco más compactos, como en
+     las apps financieras modernas (Mercury, Stripe, Linear). */
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+  }
+
   /* Números tabulares - critical para sistemas financieros */
   table td,
   .metric,
   .kpi,
   .amount,
+  .tabular-nums,
+  .recharts-cartesian-axis-tick,
   [data-numeric="true"] {
     font-variant-numeric: tabular-nums lining-nums;
-    font-feature-settings: "tnum" 1, "lnum" 1;
+    font-feature-settings: "cv11" 1, "ss01" 1, "tnum" 1, "lnum" 1;
   }
   
   /* Código y SQL */

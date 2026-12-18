@@ -71,7 +71,7 @@ function Dashboard() {
         <ChartsSection operaciones={chartData || []} />
 
         <section className="px-4 xl:px-6 mb-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-text-secondary mb-4">Registrar Operación</h2>
+          <h2 className="text-sm font-medium text-text-secondary mb-4">Registrar operación</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-5">
               
               <OperationButton

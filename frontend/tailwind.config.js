@@ -31,11 +31,18 @@ export default {
         danger: 'rgb(var(--color-danger) / <alpha-value>)',
         warning: 'rgb(var(--color-warning) / <alpha-value>)',
         info: 'rgb(var(--color-info) / <alpha-value>)',
+        'success-solid': 'rgb(var(--color-success-solid) / <alpha-value>)',
+        'danger-solid': 'rgb(var(--color-danger-solid) / <alpha-value>)',
+        'warning-solid': 'rgb(var(--color-warning-solid) / <alpha-value>)',
+        'info-solid': 'rgb(var(--color-info-solid) / <alpha-value>)',
+        'chart-neutral': 'rgb(var(--color-chart-neutral) / <alpha-value>)',
+        'chart-grid': 'rgb(var(--color-chart-grid) / <alpha-value>)',
         retiro: 'rgb(var(--color-retiro) / <alpha-value>)',
         distribucion: 'rgb(var(--color-distribucion) / <alpha-value>)',
       },
       boxShadow: {
-        elevated: '0 10px 30px -12px rgba(59,130,246,0.20)'
+        card: 'var(--shadow-card)',
+        elevated: 'var(--shadow-elevated)'
       },
       fontFeatureSettings: {
         'tnum': '"tnum" 1',

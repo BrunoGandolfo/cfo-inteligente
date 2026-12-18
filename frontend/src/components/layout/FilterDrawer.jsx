@@ -79,10 +79,9 @@ export function FilterDrawer({
           fixed top-16 left-0 right-0 z-40
           bg-surface
           border-b border-border
-          shadow-2xl
           transition-transform duration-300 ease-in-out
           2xl:hidden
-          ${isOpen ? 'translate-y-0' : '-translate-y-full'}
+          ${isOpen ? 'translate-y-0 shadow-elevated' : '-translate-y-full shadow-none'}
         `}
         role="dialog"
         aria-modal="true"
@@ -162,7 +161,7 @@ export function FilterDrawer({
               <button
                 onClick={onExportExcel}
                 disabled={exportingExcel}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-green-600 text-green-500 hover:bg-green-600/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-success text-success hover:bg-success/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Exportar operaciones a Excel"
               >
                 {exportingExcel ? (
@@ -190,7 +189,7 @@ export function FilterDrawer({
 
               <button
                 onClick={onClose}
-                className="px-6 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
+                className="px-6 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
               >
                 Aplicar y cerrar
               </button>

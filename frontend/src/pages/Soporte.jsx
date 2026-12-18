@@ -114,8 +114,8 @@ export default function Soporte({ onNavigate }) {
       {/* Header */}
       <div className="flex items-center justify-between mb-4 px-2">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-            <HelpCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+          <div className="p-2 bg-success/10 rounded-lg">
+            <HelpCircle className="w-6 h-6 text-success" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-text-primary">Dudas</h1>
@@ -139,8 +139,8 @@ export default function Soporte({ onNavigate }) {
         {mensajeBienvenida && (
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-8 mt-4">
-              <div className="inline-flex p-4 bg-green-100 dark:bg-green-900/30 rounded-full mb-4">
-                <HelpCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
+              <div className="inline-flex p-4 bg-success/10 rounded-full mb-4">
+                <HelpCircle className="w-10 h-10 text-success" />
               </div>
               <h2 className="text-xl font-semibold text-text-primary mb-2">
                 ¡Hola! 👋
@@ -156,7 +156,7 @@ export default function Soporte({ onNavigate }) {
                 <button
                   key={i}
                   onClick={() => setInput(sug)}
-                  className="text-left px-4 py-3 rounded-lg border border-border hover:border-green-400 dark:hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 transition-all text-sm text-text-primary"
+                  className="text-left px-4 py-3 rounded-lg border border-border hover:border-success hover:bg-success/10 transition-all text-sm text-text-primary"
                 >
                   {sug}
                 </button>
@@ -308,7 +308,7 @@ export default function Soporte({ onNavigate }) {
                     {/* Para Colaboradores */}
                     <section className="bg-surface rounded-lg p-5 border border-border">
                       <div className="flex items-center gap-2 mb-4">
-                        <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                        <Users className="w-5 h-5 text-accent" />
                         <h4 className="font-semibold text-text-primary">Para Colaboradores</h4>
                       </div>
                       <p className="text-text-secondary">
@@ -320,7 +320,7 @@ export default function Soporte({ onNavigate }) {
                     {/* Información Técnica */}
                     <section className="bg-surface rounded-lg p-5 border border-border">
                       <div className="flex items-center gap-2 mb-4">
-                        <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                        <AlertCircle className="w-5 h-5 text-warning" />
                         <h4 className="font-semibold text-text-primary">Información Técnica</h4>
                       </div>
                       <div className="space-y-3 text-text-secondary">
@@ -348,7 +348,7 @@ export default function Soporte({ onNavigate }) {
                     {/* Preguntas Frecuentes */}
                     <section className="bg-surface rounded-lg p-5 border border-border">
                       <div className="flex items-center gap-2 mb-4">
-                        <HelpCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+                        <HelpCircle className="w-5 h-5 text-success" />
                         <h4 className="font-semibold text-text-primary">Preguntas Frecuentes</h4>
                       </div>
                       <div className="space-y-4">
@@ -412,16 +412,16 @@ export default function Soporte({ onNavigate }) {
             <div
               className={`max-w-[80%] p-4 rounded-2xl text-sm ${
                 msg.role === 'user'
-                  ? 'bg-green-600 text-white rounded-br-md'
+                  ? 'bg-success-solid text-white rounded-br-md'
                   : 'bg-surface-alt text-text-primary rounded-bl-md'
               }`}
             >
               <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
               {msg.role === 'assistant' && loading && i === mensajes.length - 1 && !msg.content && (
                 <div className="flex items-center gap-1 mt-2">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <div className="w-2 h-2 bg-success rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <div className="w-2 h-2 bg-success rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <div className="w-2 h-2 bg-success rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               )}
             </div>
@@ -430,7 +430,7 @@ export default function Soporte({ onNavigate }) {
 
         {/* Indicador de carga (cursor parpadeante al final del texto) */}
         {loading && mensajes.length > 0 && mensajes[mensajes.length - 1].content && (
-          <span className="inline-block w-2 h-4 bg-green-500 animate-pulse ml-1" />
+          <span className="inline-block w-2 h-4 bg-success animate-pulse ml-1" />
         )}
 
         <div ref={chatEndRef} />
@@ -446,13 +446,13 @@ export default function Soporte({ onNavigate }) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Escribí tu pregunta..."
-            className="flex-1 px-4 py-3 rounded-xl border border-border bg-surface text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+            className="flex-1 px-4 py-3 rounded-xl border border-border bg-surface text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-success focus:border-transparent transition-all"
             disabled={loading}
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="px-4 py-3 bg-green-600 hover:bg-green-700 disabled:bg-surface-alt disabled:text-text-muted text-white rounded-xl transition-colors disabled:cursor-not-allowed"
+            className="px-4 py-3 bg-success-solid hover:bg-success-solid/90 disabled:bg-surface-alt disabled:text-text-muted text-white rounded-xl transition-colors disabled:cursor-not-allowed"
           >
             <Send size={20} />
           </button>

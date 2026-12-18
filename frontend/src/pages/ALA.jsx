@@ -17,36 +17,36 @@ import { useALA } from '../hooks/useALA';
 // Colores por nivel de riesgo
 const RIESGO_COLORS = {
   CRITICO: {
-    bg: 'bg-red-100 dark:bg-red-900/30',
-    text: 'text-red-800 dark:text-red-200',
-    border: 'border-red-300 dark:border-red-700',
-    dot: 'bg-red-500',
+    bg: 'bg-danger/10',
+    text: 'text-danger',
+    border: 'border-danger/30',
+    dot: 'bg-danger',
   },
   ALTO: {
-    bg: 'bg-orange-100 dark:bg-orange-900/30',
-    text: 'text-orange-800 dark:text-orange-200',
-    border: 'border-orange-300 dark:border-orange-700',
-    dot: 'bg-orange-500',
+    bg: 'bg-warning/10',
+    text: 'text-warning',
+    border: 'border-warning/30',
+    dot: 'bg-warning',
   },
   MEDIO: {
-    bg: 'bg-yellow-100 dark:bg-yellow-900/30',
-    text: 'text-yellow-800 dark:text-yellow-200',
-    border: 'border-yellow-300 dark:border-yellow-700',
-    dot: 'bg-yellow-500',
+    bg: 'bg-warning/10',
+    text: 'text-warning',
+    border: 'border-warning/30',
+    dot: 'bg-warning',
   },
   BAJO: {
-    bg: 'bg-green-100 dark:bg-green-900/30',
-    text: 'text-green-800 dark:text-green-200',
-    border: 'border-green-300 dark:border-green-700',
-    dot: 'bg-green-500',
+    bg: 'bg-success/10',
+    text: 'text-success',
+    border: 'border-success/30',
+    dot: 'bg-success',
   },
 };
 
 // Colores por nivel de diligencia
 const DILIGENCIA_COLORS = {
-  INTENSIFICADA: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-200',
-  NORMAL: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200',
-  SIMPLIFICADA: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200',
+  INTENSIFICADA: 'bg-danger/10 text-danger',
+  NORMAL: 'bg-warning/10 text-warning',
+  SIMPLIFICADA: 'bg-success/10 text-success',
 };
 
 const PANEL_CLASS = 'bg-surface rounded-lg shadow p-6';
@@ -257,7 +257,7 @@ function ALA() {
     
     const esPositivo = resultado.hits > 0;
     const Icon = esPositivo ? XCircle : CheckCircle;
-    const colorIcon = esPositivo ? 'text-red-500' : 'text-green-500';
+    const colorIcon = esPositivo ? 'text-danger' : 'text-success';
     
     let mensaje = 'No verificado';
     if (resultado.checked) {
@@ -282,7 +282,7 @@ function ALA() {
           </span>
         ) : null}
         <span className="text-text-muted">—</span>
-        <span className={esPositivo ? 'text-red-600 dark:text-red-400 font-medium' : 'text-text-secondary'}>
+        <span className={esPositivo ? 'text-danger font-medium' : 'text-text-secondary'}>
           {mensaje}
         </span>
       </div>
@@ -296,7 +296,7 @@ function ALA() {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-text-primary flex items-center gap-3">
-          <Shield className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+          <Shield className="w-8 h-8 text-accent" />
           Módulo ALA
         </h1>
         <p className="mt-2 text-text-secondary">
@@ -308,13 +308,13 @@ function ALA() {
       <div className={PANEL_CLASS}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold text-text-primary flex items-center gap-2">
-            <Search className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <Search className="w-5 h-5 text-accent" />
             Nueva Verificación ALA
           </h2>
           {verificacionActual ? (
             <button
               onClick={handleNuevaVerificacion}
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              className="text-sm text-accent hover:underline"
             >
               Limpiar y empezar nueva
             </button>
@@ -411,7 +411,7 @@ function ALA() {
                 name="es_persona_juridica"
                 checked={formData.es_persona_juridica}
                 onChange={handleInputChange}
-                className="w-4 h-4 text-blue-600 border-border rounded focus:ring-blue-500"
+                className="w-4 h-4 text-accent border-border rounded focus:ring-accent"
               />
               <span className="text-sm text-text-secondary">Persona jurídica</span>
             </label>
@@ -515,14 +515,14 @@ function ALA() {
 
               {/* Alerta de efectivo > UI 270.000 (SENACLAFT) */}
               {formData.medio_pago === 'EFECTIVO' && parseFloat(formData.monto_operacion) > 270000 && (
-                <div className="md:col-span-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg">
+                <div className="md:col-span-2 p-3 bg-danger/10 border border-danger/30 rounded-lg">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5 text-red-500" />
-                    <span className="font-semibold text-red-800 dark:text-red-300">
+                    <AlertTriangle className="w-5 h-5 text-danger" />
+                    <span className="font-semibold text-danger">
                       Operación de Reporte Obligatorio (SENACLAFT)
                     </span>
                   </div>
-                  <p className="text-sm text-red-700 dark:text-red-400 mt-1">
+                  <p className="text-sm text-danger mt-1">
                     Operación en efectivo superior a UI 270.000. Requiere Reporte de Operación Sospechosa (ROS).
                   </p>
                 </div>
@@ -580,7 +580,7 @@ function ALA() {
             <button
               type="submit"
               disabled={loading || !formData.nombre_completo.trim()}
-              className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
+              className="w-full px-6 py-3 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
             >
               {loading ? (
                 <>
@@ -602,7 +602,7 @@ function ALA() {
       {verificacionActual ? (
         <div className={PANEL_CLASS}>
           <h2 className="text-xl font-semibold text-text-primary mb-4 flex items-center gap-2">
-            <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <FileText className="w-5 h-5 text-accent" />
             Resultado de Verificación
           </h2>
 
@@ -630,20 +630,20 @@ function ALA() {
             {/* Puede Operar */}
             <div className={`rounded-lg p-4 border ${
               verificacionActual.nivel_riesgo === 'CRITICO' 
-                ? 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700' 
-                : 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700'
+                ? 'bg-danger/10 border-danger/30' 
+                : 'bg-success/10 border-success/30'
             }`}>
               <p className="text-sm font-medium text-text-secondary mb-1">Puede Operar</p>
               <div className="flex items-center gap-2">
                 {verificacionActual.nivel_riesgo === 'CRITICO' ? (
                   <>
-                    <XCircle className="w-6 h-6 text-red-500" />
-                    <span className="text-xl font-bold text-red-700 dark:text-red-300">NO</span>
+                    <XCircle className="w-6 h-6 text-danger" />
+                    <span className="text-xl font-bold text-danger">NO</span>
                   </>
                 ) : (
                   <>
-                    <CheckCircle className="w-6 h-6 text-green-500" />
-                    <span className="text-xl font-bold text-green-700 dark:text-green-300">SÍ</span>
+                    <CheckCircle className="w-6 h-6 text-success" />
+                    <span className="text-xl font-bold text-success">SÍ</span>
                   </>
                 )}
               </div>
@@ -652,14 +652,14 @@ function ALA() {
 
           {/* PEP Badge */}
           {verificacionActual.es_pep ? (
-            <div className="mb-4 p-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700 rounded-lg">
+            <div className="mb-4 p-3 bg-warning/10 border border-warning/30 rounded-lg">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-orange-500" />
-                <span className="font-semibold text-orange-800 dark:text-orange-300">
+                <AlertTriangle className="w-5 h-5 text-warning" />
+                <span className="font-semibold text-warning">
                   Esta persona es PEP (Persona Políticamente Expuesta)
                 </span>
               </div>
-              <p className="text-sm text-orange-700 dark:text-orange-400 mt-1">
+              <p className="text-sm text-warning mt-1">
                 Requiere diligencia intensificada según Art. 44 del Decreto 379/018
               </p>
             </div>
@@ -691,7 +691,7 @@ function ALA() {
             <button
               onClick={handleDescargarPDF}
               disabled={descargandoPDF || loading}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-lg flex items-center gap-2 transition-colors"
+              className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-medium rounded-lg flex items-center gap-2 transition-colors"
             >
               {descargandoPDF ? (
                 <>
@@ -741,10 +741,10 @@ function ALA() {
                 {/* Google / Análisis IA */}
                 <div className="bg-surface-alt rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Globe className="w-5 h-5 text-blue-500" />
+                    <Globe className="w-5 h-5 text-accent" />
                     <span className="font-medium text-text-primary">Google / Análisis IA</span>
                     {verificacionActual.busqueda_google_realizada ? (
-                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <CheckCircle className="w-4 h-4 text-success" />
                     ) : (
                       <XCircle className="w-4 h-4 text-text-muted" />
                     )}
@@ -762,10 +762,10 @@ function ALA() {
                 {/* Noticias / Análisis IA */}
                 <div className="bg-surface-alt rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Newspaper className="w-5 h-5 text-orange-500" />
+                    <Newspaper className="w-5 h-5 text-warning" />
                     <span className="font-medium text-text-primary">Noticias / Análisis IA</span>
                     {verificacionActual.busqueda_news_realizada ? (
-                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <CheckCircle className="w-4 h-4 text-success" />
                     ) : (
                       <XCircle className="w-4 h-4 text-text-muted" />
                     )}
@@ -783,10 +783,10 @@ function ALA() {
                 {/* Wikipedia */}
                 <div className="bg-surface-alt rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <BookOpen className="w-5 h-5 text-green-500" />
+                    <BookOpen className="w-5 h-5 text-success" />
                     <span className="font-medium text-text-primary">Wikipedia</span>
                     {verificacionActual.busqueda_wikipedia_realizada ? (
-                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <CheckCircle className="w-4 h-4 text-success" />
                     ) : (
                       <XCircle className="w-4 h-4 text-text-muted" />
                     )}
@@ -831,7 +831,7 @@ function ALA() {
               <button
                 onClick={handleGuardarObservaciones}
                 disabled={loading}
-                className="mt-2 px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-medium rounded-lg flex items-center gap-2 transition-colors"
+                className="mt-2 px-4 py-2 bg-success-solid hover:bg-success-solid/90 disabled:opacity-50 text-white font-medium rounded-lg flex items-center gap-2 transition-colors"
               >
                 <Save className="w-4 h-4" />
                 Guardar observaciones
@@ -855,7 +855,7 @@ function ALA() {
       {/* Sección 3: Historial */}
       <div className={PANEL_CLASS}>
         <h2 className="text-xl font-semibold text-text-primary mb-4 flex items-center gap-2">
-          <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          <Clock className="w-5 h-5 text-accent" />
           Historial de Verificaciones
           {totalVerificaciones > 0 ? (
             <span className="text-sm font-normal text-text-muted">
@@ -866,7 +866,7 @@ function ALA() {
 
         {shouldShowHistoryLoading ? (
           <div className="text-center py-8">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-accent"></div>
             <p className="mt-4 text-text-secondary">Cargando historial...</p>
           </div>
         ) : verificaciones.length === 0 ? (
@@ -896,14 +896,14 @@ function ALA() {
                     <tr 
                       key={v.id} 
                       className={`border-b border-border/60 hover:bg-info/10 cursor-pointer transition-colors ${
-                        isSelected ? 'bg-blue-100 dark:bg-blue-900/30' : ''
+                        isSelected ? 'bg-accent/10' : ''
                       }`}
                       onClick={() => handleVerDetalle(v.id)}
                       title="Click para ver detalle"
                     >
                       <td className="py-3 px-2 text-text-primary">
                         <div className="flex items-center gap-2">
-                          <Eye className="w-4 h-4 text-blue-500 opacity-50" />
+                          <Eye className="w-4 h-4 text-accent opacity-50" />
                           {v.nombre_completo?.length > 30 
                             ? v.nombre_completo.substring(0, 30) + '...' 
                             : v.nombre_completo}
@@ -931,7 +931,7 @@ function ALA() {
                       <td className="py-3 px-2 text-center">
                         <button
                           onClick={(e) => handleEliminarVerificacion(e, v)}
-                          className="p-1.5 text-red-400 hover:text-red-600 dark:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
+                          className="p-1.5 text-danger hover:opacity-80 hover:bg-danger/10 rounded transition-colors"
                           title={`Eliminar verificación de ${v.nombre_completo}`}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -948,10 +948,10 @@ function ALA() {
 
       {/* Error global */}
       {shouldShowGlobalError ? (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg p-4">
+        <div className="bg-danger/10 border border-danger/30 rounded-lg p-4">
           <div className="flex items-center gap-2">
-            <XCircle className="w-5 h-5 text-red-500" />
-            <span className="text-red-700 dark:text-red-300">{error}</span>
+            <XCircle className="w-5 h-5 text-danger" />
+            <span className="text-danger">{error}</span>
           </div>
         </div>
       ) : null}

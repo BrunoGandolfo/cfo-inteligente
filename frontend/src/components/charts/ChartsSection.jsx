@@ -1,12 +1,13 @@
 import { LineChart, Line, PieChart, Pie, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Cell, ResponsiveContainer } from 'recharts';
 import Card from '../ui/Card';
-
-const COLORS = ['#10B981', '#EF4444', '#3B82F6', '#8B5CF6', '#F59E0B'];
-const CHART_TICK = { fill: 'rgb(148,163,184)', fontSize: 12 };
-const CHART_AXIS_LINE = { stroke: 'rgba(148,163,184,0.15)' };
-const CHART_LEGEND_STYLE = { fontSize: 12, color: 'rgb(148,163,184)' };
+import { useChartColors } from '../../hooks/useChartColors';
 
 export function ChartsSection({ operaciones }) {
+  const colores = useChartColors();
+  const COLORS = colores.series;
+  const CHART_TICK = { fill: colores.texto, fontSize: 12 };
+  const CHART_LEGEND_STYLE = { fontSize: 12, color: colores.texto, paddingTop: 8 };
+  const EJE = { axisLine: false, tickLine: false };
   // 🔍 DIAGNÓSTICO: Ver qué datos recibe el componente
 
   // Tooltips personalizados
@@ -65,14 +66,14 @@ export function ChartsSection({ operaciones }) {
   return (
     <section className="px-4 xl:px-6 mb-8 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-5">
       <Card className="p-5 xl:p-6">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-text-secondary mb-5">Evolución Mensual</h3>
+        <h3 className="text-sm font-medium text-text-secondary mb-5">Evolución Mensual</h3>
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={evolutionData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-            <XAxis dataKey="mes" tick={CHART_TICK} axisLine={CHART_AXIS_LINE} />
+            <CartesianGrid vertical={false} stroke={colores.grilla} />
+            <XAxis dataKey="mes" tick={CHART_TICK} {...EJE} />
             <YAxis 
               tick={CHART_TICK}
-              axisLine={CHART_AXIS_LINE}
+              {...EJE}
               tickFormatter={(value) => {
                 if (value >= 1000000) return `$${(value/1000000).toFixed(1)}M`;
                 if (value >= 1000) return `$${(value/1000).toFixed(0)}K`;
@@ -82,37 +83,37 @@ export function ChartsSection({ operaciones }) {
             />
             <Tooltip content={<CustomTooltipEvolution />} />
             <Legend wrapperStyle={CHART_LEGEND_STYLE} />
-            <Line type="monotone" dataKey="ingresos" stroke="#10B981" strokeWidth={2} />
-            <Line type="monotone" dataKey="gastos" stroke="#EF4444" strokeWidth={2} />
+            <Line type="monotone" dataKey="ingresos" stroke={colores.ingresos} strokeWidth={2} dot={{ r: 3, strokeWidth: 0, fill: colores.ingresos }} activeDot={{ r: 5 }} />
+            <Line type="monotone" dataKey="gastos" stroke={colores.gastos} strokeWidth={2} dot={{ r: 3, strokeWidth: 0, fill: colores.gastos }} activeDot={{ r: 5 }} />
           </LineChart>
         </ResponsiveContainer>
       </Card>
 
       <Card className="p-5 xl:p-6">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-text-secondary mb-5">Distribución por Área</h3>
+        <h3 className="text-sm font-medium text-text-secondary mb-5">Distribución por Área</h3>
         <ResponsiveContainer width="100%" height={280}>
           <PieChart>
-            <Pie data={areaData} cx="50%" cy="50%" labelLine={false}
-                 label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                 outerRadius={80} dataKey="value">
+            <Pie data={areaData} cx="50%" cy="45%" labelLine={false} label={false}
+                 innerRadius={56} outerRadius={84} paddingAngle={2} stroke="none" dataKey="value">
               {areaData.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
             <Tooltip content={<CustomTooltipPie />} />
+            <Legend wrapperStyle={CHART_LEGEND_STYLE} iconType="circle" iconSize={8} />
           </PieChart>
         </ResponsiveContainer>
       </Card>
 
       <Card className="p-5 xl:p-6">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-text-secondary mb-5">Comparación por Localidad</h3>
+        <h3 className="text-sm font-medium text-text-secondary mb-5">Comparación por Localidad</h3>
         <ResponsiveContainer width="100%" height={280}>
           <BarChart data={locationData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-            <XAxis dataKey="localidad" tick={CHART_TICK} axisLine={CHART_AXIS_LINE} />
+            <CartesianGrid vertical={false} stroke={colores.grilla} />
+            <XAxis dataKey="localidad" tick={CHART_TICK} {...EJE} />
             <YAxis 
               tick={CHART_TICK}
-              axisLine={CHART_AXIS_LINE}
+              {...EJE}
               tickFormatter={(value) => {
                 if (value >= 1000000) return `$${(value/1000000).toFixed(1)}M`;
                 if (value >= 1000) return `$${(value/1000).toFixed(0)}K`;
@@ -120,10 +121,10 @@ export function ChartsSection({ operaciones }) {
               }}
               width={80}
             />
-            <Tooltip content={<CustomTooltipBars />} />
+            <Tooltip content={<CustomTooltipBars />} cursor={{ fill: colores.grilla, opacity: 0.4 }} />
             <Legend wrapperStyle={CHART_LEGEND_STYLE} />
-            <Bar dataKey="ingresos" fill="#10B981" />
-            <Bar dataKey="gastos" fill="#EF4444" />
+            <Bar dataKey="ingresos" fill={colores.ingresos} radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="gastos" fill={colores.gastos} radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
         </ResponsiveContainer>
       </Card>

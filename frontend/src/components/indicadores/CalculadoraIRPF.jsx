@@ -79,7 +79,7 @@ export function CalculadoraIRPF({ valorUI = 6.4243 }) {
             onChange={(e) => setPrecioCompra(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ej: 100000"
-            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-surface text-text-primary"
+            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-surface text-text-primary"
           />
         </div>
 
@@ -93,7 +93,7 @@ export function CalculadoraIRPF({ valorUI = 6.4243 }) {
             onChange={(e) => setUiCompra(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={`Actual: ${valorUI}`}
-            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-surface text-text-primary"
+            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-surface text-text-primary"
           />
         </div>
 
@@ -107,7 +107,7 @@ export function CalculadoraIRPF({ valorUI = 6.4243 }) {
             onChange={(e) => setPrecioVenta(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ej: 150000"
-            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-surface text-text-primary"
+            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-accent bg-surface text-text-primary"
           />
         </div>
 
@@ -131,13 +131,13 @@ export function CalculadoraIRPF({ valorUI = 6.4243 }) {
             </div>
             <div className="flex justify-between items-center">
               <span className="text-sm text-text-secondary">Ganancia:</span>
-              <span className={`text-md font-semibold tabular-nums ${resultado.ganancia >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+              <span className={`text-md font-semibold tabular-nums ${resultado.ganancia >= 0 ? 'text-success' : 'text-danger'}`}>
                 {formatearPesos(resultado.ganancia)}
               </span>
             </div>
             <div className="flex justify-between items-center border-t border-border pt-2">
               <span className="text-sm font-medium text-text-primary">IRPF a pagar (12%):</span>
-              <span className="text-lg font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+              <span className="text-lg font-bold text-danger tabular-nums">
                 {formatearPesos(resultado.irpf)}
               </span>
             </div>

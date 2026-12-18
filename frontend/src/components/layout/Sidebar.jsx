@@ -68,38 +68,30 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
       })();
 
   return (
-    <aside className="hidden lg:flex lg:flex-col w-[250px] shrink-0 border-r border-border bg-surface pt-16 justify-between">
-      <nav className="p-2 space-y-0.5">
+    <aside className={`hidden lg:flex lg:flex-col w-[250px] shrink-0 border-r border-border bg-surface justify-between sticky self-start ${esSocio ? 'top-16 h-[calc(100vh-4rem)]' : 'top-20 h-[calc(100vh-5rem)]'}`}>
+      <nav className="px-3 py-4 space-y-0.5">
         {items.map(({ key, icon: Icon, label, action, highlight }) => {
           const isActive = active === key;
           const isToolSection = key === 'CFO AI';
           return (
             <React.Fragment key={key}>
               {isToolSection ? (
-                <div className="my-2 mx-4 border-t border-border" />
+                <div className="my-3 mx-3 border-t border-border" />
               ) : null}
               <button
                 onClick={action}
                 className={clsx(
-                  'relative w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
+                  'relative w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-150',
+                  // Navegación de un solo color: el acento marca solo dónde estás.
                   isActive
-                    ? 'bg-accent-soft/70 text-accent'
-                    : highlight
-                    ? 'text-accent hover:bg-accent-soft/50 font-semibold'
-                    : key === 'Indicadores'
-                    ? 'text-orange-500 dark:text-orange-400 hover:bg-surface-alt/60'
-                    : key === 'Dudas'
-                    ? 'text-green-600 dark:text-green-400 hover:bg-surface-alt/60'
-                    : 'text-text-secondary hover:bg-surface-alt/60'
+                    ? 'bg-accent-soft text-accent'
+                    : 'text-text-secondary hover:bg-surface-alt hover:text-text-primary'
                 )}
               >
-                {isActive ? (
-                  <div className="absolute left-1 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full bg-accent" />
-                ) : null}
-                <Icon className="w-5 h-5" />
+                <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
                 <span>{label}</span>
                 {highlight ? (
-                  <span className="ml-auto text-xs bg-accent-soft text-accent px-2 py-0.5 rounded-full">
+                  <span className="ml-auto text-[10px] uppercase tracking-wide font-semibold border border-accent/30 text-accent px-1.5 py-0.5 rounded">
                     Beta
                   </span>
                 ) : null}
@@ -110,14 +102,14 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
       </nav>
       
       {/* Botones de administración */}
-      <div className="p-2 border-t border-border">
+      <div className="px-3 py-3 border-t border-border">
         {/* Administrar usuarios - solo socios */}
         {esSocio && (
           <button
             onClick={() => setShowAdminModal(true)}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors mb-1"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-text-secondary hover:bg-surface-alt hover:text-text-primary transition-colors mb-0.5"
           >
-            <Users className="w-5 h-5" />
+            <Users className="w-[18px] h-[18px]" strokeWidth={1.75} />
             <span>Administrar usuarios</span>
           </button>
         )}
@@ -125,9 +117,9 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
         {/* Cambiar Contraseña - visible para todos */}
         <button
           onClick={() => setShowPasswordModal(true)}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-text-secondary hover:bg-surface-alt transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-text-secondary hover:bg-surface-alt hover:text-text-primary transition-colors"
         >
-          <Lock className="w-5 h-5" />
+          <Lock className="w-[18px] h-[18px]" strokeWidth={1.75} />
           <span>Cambiar contraseña</span>
         </button>
       </div>
