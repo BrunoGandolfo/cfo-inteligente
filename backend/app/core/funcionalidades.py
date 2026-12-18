@@ -52,6 +52,12 @@ def exigir_habilitada(funcionalidad: str) -> None:
         )
 
 
+def estado(funcionalidad: str) -> dict:
+    """Si está habilitada y, si no, por qué (para que la interfaz avise antes de que el usuario cargue datos)."""
+    habilitada = _ESTADO[funcionalidad]()
+    return {"habilitada": habilitada, "motivo": None if habilitada else _MOTIVOS[funcionalidad]}
+
+
 def resumen_estado() -> dict[str, bool]:
     """Estado de cada interruptor, para loguear al arrancar."""
     return {nombre: estado() for nombre, estado in _ESTADO.items()}

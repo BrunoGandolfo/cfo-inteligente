@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { Calculator, ChevronLeft, ChevronRight, Clock, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Calculator, ChevronLeft, ChevronRight, Clock, RefreshCw } from 'lucide-react';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import ServiceCard from '../components/contable/ServiceCard';
@@ -35,6 +35,8 @@ function Contable() {
     loadingServicios,
     loadingHistorial,
     loadingConsulta,
+    consultasHabilitadas,
+    cargarEstado,
     cargarServicios,
     consultarServicio,
     cargarHistorial,
@@ -52,6 +54,7 @@ function Contable() {
   // Carga inicial: servicios + historial. Sólo si tiene acceso.
   useEffect(() => {
     if (!tieneAcceso) return;
+    cargarEstado();
     cargarServicios();
     cargarHistorial({ limit: LIMIT, offset: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -146,6 +149,16 @@ function Contable() {
         </Button>
       </div>
 
+      {consultasHabilitadas === false ? (
+        <div role="status" className="flex gap-3 items-start rounded-lg border border-warning/40 bg-warning/10 px-4 py-3">
+          <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="text-sm">
+            <p className="font-semibold text-text-primary">Las consultas automáticas a DGI están desactivadas por ahora.</p>
+            <p className="text-text-secondary mt-0.5">Podés ver y exportar las consultas anteriores en el historial de abajo.</p>
+          </div>
+        </div>
+      ) : null}
+
       {/* Grid de servicios */}
       {loadingServicios && servicios.length === 0 ? (
         <Card className="p-6">
@@ -171,6 +184,7 @@ function Contable() {
               loading={!!loadingConsulta[s.id]}
               ultimoResultado={ultimosResultados[s.id]}
               onLimpiarResultado={() => limpiarResultado(s.id)}
+              deshabilitado={consultasHabilitadas === false}
             />
           ))}
         </div>

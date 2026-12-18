@@ -231,3 +231,33 @@ def test_con_telegram_prendido_se_envian_pendientes_aunque_no_haya_nuevos():
         from app.services.scheduler_service import tarea_sincronizar_expedientes
         tarea_sincronizar_expedientes()
     enviar.assert_called_once_with(mock_db)
+
+
+class TestEstadoParaLaInterfaz:
+    """La pantalla Contable pregunta el estado antes de que el usuario cargue datos."""
+
+    def test_estado_apagada_con_motivo(self, config):
+        config(dgi_consultas_habilitadas=False, capsolver_api_key="")
+        assert funcionalidades.estado("dgi") == {
+            "habilitada": False, "motivo": "Consultas DGI desactivadas: requieren configurar CapSolver."}
+
+    def test_estado_prendida_sin_motivo(self, config):
+        config(dgi_consultas_habilitadas=True, capsolver_api_key="clave")
+        assert funcionalidades.estado("dgi") == {"habilitada": True, "motivo": None}
+
+    def test_endpoint_usa_el_mismo_interruptor(self, config):
+        from types import SimpleNamespace
+        from app.api.contable import estado_consultas
+        socio = SimpleNamespace(id="x", email="socio@test.uy", es_socio=True)
+        config(dgi_consultas_habilitadas=False, capsolver_api_key="")
+        assert estado_consultas(current_user=socio)["consultas_habilitadas"] is False
+        config(dgi_consultas_habilitadas=True, capsolver_api_key="clave")
+        assert estado_consultas(current_user=socio) == {"consultas_habilitadas": True, "motivo": None}
+
+    def test_endpoint_exige_acceso_al_modulo(self):
+        from types import SimpleNamespace
+        from app.api.contable import estado_consultas
+        ajeno = SimpleNamespace(id="y", email="nadie@test.uy", es_socio=False)
+        with pytest.raises(HTTPException) as e:
+            estado_consultas(current_user=ajeno)
+        assert e.value.status_code == 403

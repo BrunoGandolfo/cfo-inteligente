@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.access_control import USUARIOS_ACCESO_CONTABLE, tiene_acceso
 from app.core.database import get_db
 from app.core.rate_limiter import limiter, user_id_or_ip_key
-from app.core.funcionalidades import exigir_habilitada
+from app.core.funcionalidades import estado as estado_funcionalidad, exigir_habilitada
 from app.core.security import get_current_user
 from app.models import Usuario
 from app.schemas.consulta_contable import (
@@ -248,6 +248,14 @@ def eliminar_consulta(
     _verificar_acceso_registro(consulta, current_user)
     contable_service.eliminar_consulta(db=db, consulta_id=consulta_id)
     return EliminarConsultaResponse(ok=True)
+
+
+@router.get("/estado")
+def estado_consultas(current_user: Usuario = Depends(get_current_user)):
+    """Si las consultas a DGI están habilitadas (mismo interruptor que bloquea /consultar)."""
+    _verificar_acceso_modulo(current_user)
+    estado = estado_funcionalidad("dgi")
+    return {"consultas_habilitadas": estado["habilitada"], "motivo": estado["motivo"]}
 
 
 @router.get("/servicios-disponibles", response_model=List[ServicioDGIResponse])
