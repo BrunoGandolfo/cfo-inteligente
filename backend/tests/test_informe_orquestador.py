@@ -418,7 +418,11 @@ class TestCalcularVariaciones:
         ant = {"ingresos": {"uyu": 0}, "gastos": {"uyu": 0}, "retiros": {"uyu": 0}, "distribuciones": {"uyu": 0}}
         act = {"ingresos": {"uyu": 50000}, "gastos": {"uyu": 30000}, "retiros": {"uyu": 0}, "distribuciones": {"uyu": 0}}
         var = _calcular_variaciones(ant, act)
-        assert var["ingresos_uyu"]["porcentual"] == 0  # division por cero evitada
+        # Sin base no hay porcentaje: un 0 se narraría como "sin cambios"
+        assert var["ingresos_uyu"]["porcentual"] is None
+        assert var["ingresos_uyu"]["absoluta"] == 50000
+        assert var["retiros_uyu"]["porcentual"] is None
+        assert var["rentabilidad_pp"] is None
 
     def test_variacion_negativa(self):
         ant = {"ingresos": {"uyu": 100000}, "gastos": {"uyu": 60000}, "retiros": {"uyu": 10000}, "distribuciones": {"uyu": 20000}}
