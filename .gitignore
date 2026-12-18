@@ -82,3 +82,6 @@ backup_completo_local_*.sql.gz
 # Artefactos de tests (cambian en cada corrida)
 .coverage
 coverage_report.txt
+
+# Resultados de scripts/eval_cfo (pueden contener datos financieros)
+backend/eval_resultados/
