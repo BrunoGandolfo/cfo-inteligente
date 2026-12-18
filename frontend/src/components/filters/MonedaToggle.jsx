@@ -7,13 +7,13 @@ export default function MonedaToggle() {
   const setUSD = () => { setMonedaVista('USD'); apply(); };
 
   return (
-    <div className="flex items-center rounded-md border-2 border-accent bg-surface-alt p-0.5 transition-all shadow-sm hover:shadow-md">
+    <div className="flex shrink-0 items-center rounded-md border-2 border-accent/50 bg-surface-alt p-0.5 transition-all shadow-sm hover:shadow-md">
       <button
         onClick={setUYU}
-        className={`px-3 py-2 text-xs md:text-sm rounded-md transition-all duration-200 ${
+        className={`whitespace-nowrap px-3 py-2 text-xs md:text-sm rounded-md transition-all duration-200 ${
           monedaVista==='UYU'
-            ? 'bg-surface text-text-primary dark:text-white shadow-md'
-            : 'text-text-secondary hover:bg-white/50 dark:hover:bg-surface-alt'
+            ? 'bg-surface text-text-primary font-semibold shadow-md'
+            : 'text-text-secondary hover:bg-surface/60'
         }`}
         aria-pressed={monedaVista==='UYU'}
       >
@@ -21,10 +21,10 @@ export default function MonedaToggle() {
       </button>
       <button
         onClick={setUSD}
-        className={`ml-1 px-3 py-2 text-xs md:text-sm rounded-md transition-all duration-200 ${
+        className={`ml-1 whitespace-nowrap px-3 py-2 text-xs md:text-sm rounded-md transition-all duration-200 ${
           monedaVista==='USD'
-            ? 'bg-surface text-text-primary dark:text-white shadow-md'
-            : 'text-text-secondary hover:bg-white/50 dark:hover:bg-surface-alt'
+            ? 'bg-surface text-text-primary font-semibold shadow-md'
+            : 'text-text-secondary hover:bg-surface/60'
         }`}
         aria-pressed={monedaVista==='USD'}
       >

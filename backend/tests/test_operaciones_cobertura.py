@@ -80,6 +80,8 @@ def operacion_mock():
     op.tipo_cambio = Decimal("40.00")
     op.monto_uyu = Decimal("10000.00")
     op.monto_usd = Decimal("250.00")
+    op.total_pesificado = Decimal("10000.00")
+    op.total_dolarizado = Decimal("250.00")
     op.localidad = Localidad.MONTEVIDEO
     op.cliente = "Cliente Test"
     op.proveedor = None

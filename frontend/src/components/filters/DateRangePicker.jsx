@@ -5,7 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 export function DateRangePicker({ from, to, onFrom, onTo, compact = false }) {
   
   // Clases base comunes
-  const baseClasses = "border-2 border-accent bg-surface text-text-primary dark:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all shadow-sm hover:shadow-md";
+  const baseClasses = "border-2 border-accent/50 bg-surface text-text-primary rounded-md focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all shadow-sm hover:shadow-md";
   
   // Clases específicas según modo
   const sizeClasses = compact

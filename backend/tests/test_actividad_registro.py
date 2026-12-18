@@ -156,3 +156,98 @@ class TestRegistroEdicionYAnulacion:
             AccionActividad.ANULAR.value,
         ]
         assert actividades[-1].usuario_id == usuario_test.id
+
+
+class TestQuienCargo:
+    """El listado de operaciones informa quién cargó cada una (solo lectura)."""
+
+    def test_devuelve_nombre_de_quien_creo(self, db_session, usuario_test, ingreso):
+        from app.services.actividad_service import nombres_de_quien_cargo
+        db_session.flush()
+        assert nombres_de_quien_cargo(db_session, [ingreso.id]) == {ingreso.id: usuario_test.nombre}
+
+    def test_edicion_no_cambia_quien_cargo(self, db_session, usuario_test, ingreso):
+        from app.models import Usuario
+        from app.services.actividad_service import nombres_de_quien_cargo, registrar_actividad
+        otro = Usuario(email="otro.editor@test.com", nombre="Otro Editor", es_socio=False)
+        db_session.add(otro)
+        db_session.flush()
+        registrar_actividad(db_session, ingreso.id, otro.id, AccionActividad.EDITAR)
+        db_session.flush()
+        assert nombres_de_quien_cargo(db_session, [ingreso.id]) == {ingreso.id: usuario_test.nombre}
+
+    def test_operacion_sin_registro_queda_fuera(self, db_session):
+        import uuid
+        from app.services.actividad_service import nombres_de_quien_cargo
+        assert nombres_de_quien_cargo(db_session, [uuid.uuid4()]) == {}
+        assert nombres_de_quien_cargo(db_session, []) == {}
+
+    def test_listado_incluye_cargado_por(self, db_session, usuario_test, ingreso):
+        from app.api.operaciones import get_operaciones
+        db_session.flush()
+        filas = get_operaciones(db=db_session, limit=100, current_user=usuario_test,
+                                fecha_desde=None, fecha_hasta=None, localidad=None)
+        fila = next(f for f in filas if f["id"] == str(ingreso.id))
+        assert fila["cargado_por"] == usuario_test.nombre
+
+
+class TestListadoFiltrado:
+    """GET /api/operaciones acepta filtros opcionales de fecha y localidad."""
+
+    def _crear(self, db_session, usuario_test, areas_test, fecha, localidad):
+        data = IngresoCreate(
+            monto_original=Decimal("1000"), moneda_original="UYU", tipo_cambio=Decimal("40.00"),
+            fecha=fecha, localidad=localidad, area_id=areas_test["Jurídica"].id,
+            cliente="Cliente filtro", descripcion="Ingreso filtro",
+        )
+        return crear_ingreso(db_session, data, usuario_test.id)
+
+    def test_filtra_por_fecha_y_localidad(self, db_session, usuario_test, areas_test):
+        from app.api.operaciones import get_operaciones
+        dentro = self._crear(db_session, usuario_test, areas_test, date(2026, 3, 10), "Mercedes")
+        otra_loc = self._crear(db_session, usuario_test, areas_test, date(2026, 3, 11), "Montevideo")
+        fuera = self._crear(db_session, usuario_test, areas_test, date(2026, 4, 2), "Mercedes")
+        db_session.flush()
+        filas = get_operaciones(db=db_session, limit=100, current_user=usuario_test,
+                                fecha_desde=date(2026, 3, 1), fecha_hasta=date(2026, 3, 31), localidad="Mercedes")
+        ids = {f["id"] for f in filas}
+        assert str(dentro.id) in ids
+        assert str(otra_loc.id) not in ids
+        assert str(fuera.id) not in ids
+
+    def test_sin_filtros_devuelve_todo_como_antes(self, db_session, usuario_test, areas_test):
+        from app.api.operaciones import get_operaciones
+        a = self._crear(db_session, usuario_test, areas_test, date(2026, 3, 10), "Mercedes")
+        b = self._crear(db_session, usuario_test, areas_test, date(2025, 1, 5), "Montevideo")
+        db_session.flush()
+        ids = {f["id"] for f in get_operaciones(db=db_session, limit=100, current_user=usuario_test,
+                                                fecha_desde=None, fecha_hasta=None, localidad=None)}
+        assert {str(a.id), str(b.id)} <= ids
+
+    def test_localidad_todas_no_filtra(self, db_session, usuario_test, areas_test):
+        from app.api.operaciones import get_operaciones
+        a = self._crear(db_session, usuario_test, areas_test, date(2026, 3, 10), "Mercedes")
+        b = self._crear(db_session, usuario_test, areas_test, date(2026, 3, 10), "Montevideo")
+        db_session.flush()
+        ids = {f["id"] for f in get_operaciones(db=db_session, limit=100, current_user=usuario_test,
+                                                fecha_desde=None, fecha_hasta=None, localidad="Todas")}
+        assert {str(a.id), str(b.id)} <= ids
+
+
+class TestListadoTotales:
+    """El listado expone los totales convertidos (únicos válidos multi-moneda)."""
+
+    def test_distribucion_solo_en_dolares_tiene_total_en_pesos(self, db_session, usuario_test):
+        from app.api.operaciones import get_operaciones
+        data = DistribucionCreate(
+            fecha=date(2026, 3, 31), tipo_cambio=Decimal("40.00"), localidad="Montevideo",
+            descripcion="Distribución en dólares", agustina_usd=Decimal("100"),
+        )
+        op = crear_distribucion(db_session, data, usuario_test.id)
+        db_session.flush()
+        fila = next(f for f in get_operaciones(db=db_session, limit=100, current_user=usuario_test,
+                                               fecha_desde=None, fecha_hasta=None, localidad=None)
+                    if f["id"] == str(op.id))
+        assert fila["monto_uyu"] == 0
+        assert fila["total_dolarizado"] == 100.0
+        assert fila["total_pesificado"] == 4000.0

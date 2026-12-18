@@ -98,7 +98,7 @@ export function Header({ onMobileMenuToggle }) {
 
   return (
     <>
-    <header className={`fixed top-0 w-full bg-surface border-b border-border z-50 ${esSocio ? 'h-16' : 'h-20'}`}>
+    <header className={`fixed top-0 right-0 left-0 lg:left-[232px] bg-surface border-b border-border z-50 ${esSocio ? 'h-16' : 'h-20'}`}>
       <div className="h-full flex items-center min-w-0">
         
         {/* Botón hamburguesa - SOLO MÓVIL, visible para todos los usuarios */}
@@ -154,16 +154,8 @@ export function Header({ onMobileMenuToggle }) {
           {/* ═══════════════════════════════════════════════════════════════ */}
           {/* HEADER PARA SOCIOS */}
           {/* ═══════════════════════════════════════════════════════════════ */}
-          {/* Marca (solo escritorio, alineada con el menú lateral) */}
-          <div className="hidden lg:flex items-center gap-2.5 w-[250px] shrink-0 px-6 h-full border-r border-border">
-            <div className="w-7 h-7 rounded-md bg-accent flex items-center justify-center">
-              <TrendingUp className="w-4 h-4 text-white" strokeWidth={2.25} />
-            </div>
-            <span className="text-[15px] font-semibold tracking-tight text-text-primary">CFO Inteligente</span>
-          </div>
-
           {/* ZONA 1: Centro - ADAPTATIVO */}
-          <div className="flex-1 min-w-0 flex items-center justify-center px-2 xl:px-6">
+          <div className="flex-1 min-w-0 flex items-center justify-start px-2 xl:px-6">
             <div className="flex items-center gap-2 xl:gap-3 text-sm min-w-0">
               
               {/* Fecha ADAPTATIVA */}

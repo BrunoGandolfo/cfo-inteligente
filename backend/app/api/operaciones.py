@@ -15,7 +15,7 @@ from app.schemas.operacion import (
     IngresoCreate, GastoCreate, RetiroCreate, DistribucionCreate, OperacionUpdate
 )
 from app.services import operacion_service
-from app.services.actividad_service import registrar_actividad
+from app.services.actividad_service import nombres_de_quien_cargo, registrar_actividad
 from app.services.excel_export_service import generar_excel_operaciones
 import uuid
 from app.core.access_control import EMAILS_OPERACIONES_CONTABLE, AREA_CONTABLE_ID
@@ -38,12 +38,27 @@ def _validar_area_contable(email: str, area_id) -> None:
 def get_operaciones(
     db: Session = Depends(get_db),
     limit: int = Query(20, ge=1, le=100),
-    current_user: Usuario = Depends(get_current_user)
+    current_user: Usuario = Depends(get_current_user),
+    fecha_desde: date | None = Query(None),
+    fecha_hasta: date | None = Query(None),
+    localidad: str | None = Query(None),
 ):
-    """Listar operaciones con todos los campos necesarios"""
+    """
+    Listar operaciones con todos los campos necesarios.
+
+    Filtros opcionales (los mismos que /api/metricas/operaciones-grafico):
+    sin ellos, el comportamiento es el de siempre.
+    """
     query = db.query(Operacion)\
         .options(joinedload(Operacion.area))\
         .filter(Operacion.deleted_at.is_(None))
+
+    if fecha_desde:
+        query = query.filter(Operacion.fecha >= fecha_desde)
+    if fecha_hasta:
+        query = query.filter(Operacion.fecha <= fecha_hasta)
+    if localidad and localidad != 'Todas':
+        query = query.filter(Operacion.localidad == localidad.upper())
 
     # Usuarios con acceso restringido solo ven operaciones del área Contable
     if _es_usuario_solo_contable(current_user.email):
@@ -54,6 +69,8 @@ def get_operaciones(
         .limit(limit)\
         .all()
     
+    cargado_por = nombres_de_quien_cargo(db, [op.id for op in operaciones])
+
     result = []
     for op in operaciones:
         result.append({
@@ -65,6 +82,10 @@ def get_operaciones(
             "tipo_cambio": float(op.tipo_cambio) if op.tipo_cambio else 0,
             "monto_uyu": float(op.monto_uyu) if op.monto_uyu else 0,
             "monto_usd": float(op.monto_usd) if op.monto_usd else 0,
+            # Únicos totales válidos multi-moneda: en retiros y distribuciones
+            # monto_uyu y monto_usd son partes distintas del pago, no equivalentes.
+            "total_pesificado": float(op.total_pesificado) if op.total_pesificado else 0,
+            "total_dolarizado": float(op.total_dolarizado) if op.total_dolarizado else 0,
             "area": {
                 "id": str(op.area.id),
                 "nombre": op.area.nombre
@@ -72,7 +93,8 @@ def get_operaciones(
             "localidad": op.localidad.value if op.localidad else None,
             "cliente": op.cliente,
             "proveedor": op.proveedor,
-            "descripcion": op.descripcion
+            "descripcion": op.descripcion,
+            "cargado_por": cargado_por.get(op.id),
         })
     
     return result

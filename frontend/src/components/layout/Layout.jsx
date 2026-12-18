@@ -18,7 +18,7 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
       <FilterProvider>
         <div className="min-h-screen bg-bg">
           <Header onMobileMenuToggle={() => setMobileNavOpen(true)} />
-          <div className={`${localStorage.getItem('esSocio') === 'true' ? 'pt-16' : 'pt-20'} flex`}>
+          <div className={`${localStorage.getItem('esSocio') === 'true' ? 'pt-16' : 'pt-20'} lg:pl-[232px] flex`}>
             <Sidebar 
               active={
                 currentPage === 'soporte' ? 'Dudas' :
@@ -41,8 +41,8 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
               onALAToggle={onALAToggle}
               onContableToggle={onContableToggle}
             />
-            <main className="flex-1 min-w-0 p-4 lg:p-8 overflow-y-auto">
-              <div className="max-w-[1100px] mx-auto w-full">{children}</div>
+            <main className="flex-1 min-w-0 px-4 py-6 lg:px-8 lg:py-7 overflow-y-auto">
+              <div className="max-w-[1240px] mx-auto w-full">{children}</div>
             </main>
             <ChatPanel isOpen={chatOpen} onClose={() => setChatOpen(false)} />
             <OperationsPanel 
