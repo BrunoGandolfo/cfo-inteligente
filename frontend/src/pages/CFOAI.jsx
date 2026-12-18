@@ -4,7 +4,6 @@ import HistorialConversaciones from '../components/cfo/HistorialConversaciones';
 import MensajeCFO from '../components/cfo/MensajeCFO';
 import { useCFOChat } from '../hooks/useCFOChat';
 import { estadoLimite } from '../utils/conversaciones';
-import { crearTurnos } from '../utils/turnos';
 
 const SUGERENCIAS = [
   ['¿Cuál es la rentabilidad de este mes?', 'Ingresos, gastos y margen'],
@@ -16,16 +15,16 @@ const SUGERENCIAS = [
 function CFOAI() {
   const esSocio = localStorage.getItem('esSocio')?.toLowerCase() === 'true';
   // Estado compartido (context/CFOChatContext): sobrevive a salir y volver a la página.
-  const { historial, chat } = useCFOChat();
+  // turnos: abrir una conversación es asíncrono; si mientras carga el usuario abre
+  // otra, empieza una nueva o pregunta (aunque sea tras salir y volver), la carga
+  // vieja ya no se aplica. Se comparten entre montajes de la página.
+  const { historial, chat, turnos } = useCFOChat();
   const { conversaciones, loading, recargar, abrir, eliminar } = historial;
   const { messages, isTyping, conversationId, sendMessage, cancelStream, cargarConversacion, nuevaConversacion } = chat;
   const [texto, setTexto] = useState('');
   const [verHistorial, setVerHistorial] = useState(false);
   const scrollRef = useRef(null);
   const textareaRef = useRef(null);
-  // Abrir una conversación es asíncrono: si mientras carga el usuario abre otra,
-  // empieza una nueva o pregunta, la carga vieja ya no debe aplicarse.
-  const turnos = useRef(crearTurnos()).current;
 
   // Al abrir la página, traer el historial al día.
   useEffect(() => { if (esSocio) recargar(); }, [esSocio, recargar]);
