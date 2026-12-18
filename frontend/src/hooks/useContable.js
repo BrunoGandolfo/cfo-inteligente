@@ -41,6 +41,19 @@ export function useContable() {
     return err.message || fallback;
   };
 
+  // null = todavía no se sabe (o falló la consulta): los botones quedan como
+  // siempre y el backend sigue bloqueando /consultar si está apagado.
+  const [consultasHabilitadas, setConsultasHabilitadas] = useState(null);
+
+  const cargarEstado = useCallback(async () => {
+    try {
+      const { data } = await axiosClient.get('/api/contable/estado');
+      setConsultasHabilitadas(Boolean(data?.consultas_habilitadas));
+    } catch {
+      setConsultasHabilitadas(null);
+    }
+  }, []);
+
   const cargarServicios = useCallback(async () => {
     try {
       setLoadingServicios(true);
@@ -183,7 +196,9 @@ export function useContable() {
     loadingHistorial,
     loadingConsulta,
     error,
+    consultasHabilitadas,
     // acciones
+    cargarEstado,
     cargarServicios,
     consultarServicio,
     cargarHistorial,
