@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session, joinedload
 from datetime import date
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_socio
 from app.models.operacion import Operacion, TipoOperacion
 from app.models import Usuario
 
@@ -20,7 +20,7 @@ def get_dashboard_metrics(
     localidad: str = Query(None),
     moneda_vista: str = Query("UYU"),
     db: Session = Depends(get_db),
-    current_user: Usuario = Depends(get_current_user)
+    current_user: Usuario = Depends(get_current_socio)
 ):
     """Métricas principales del dashboard"""
     
@@ -85,7 +85,7 @@ def get_operaciones_grafico(
     fecha_hasta: date = Query(...),
     localidad: str = Query(None),
     db: Session = Depends(get_db),
-    current_user: Usuario = Depends(get_current_user)
+    current_user: Usuario = Depends(get_current_socio)
 ):
     """Operaciones agrupadas para gráficos"""
     

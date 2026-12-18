@@ -20,7 +20,7 @@ from typing import Generator, Any
 from app.core.database import get_db
 from app.core.logger import get_logger
 from app.core.config import settings
-from app.core.security import get_current_user
+from app.core.security import get_current_socio
 from app.core.constants import CLAUDE_MAX_TOKENS, CLAUDE_MAX_TOKENS_INFORME
 from app.services.claude_parametros import parametros_claude
 from app.services.conversacion_service import ConversacionService
@@ -217,7 +217,7 @@ def preguntar_cfo_stream(
     request: Request,
     data: PreguntaCFOStream,
     db: Session = Depends(get_db),
-    current_user: Usuario = Depends(get_current_user)
+    current_user: Usuario = Depends(get_current_socio)
 ):
     """
     Endpoint con streaming SSE para respuestas palabra por palabra

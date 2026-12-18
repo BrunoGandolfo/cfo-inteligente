@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from uuid import UUID
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_user, get_current_socio
 from app.models.operacion import Operacion, TipoOperacion
 from app.models.cliente import Cliente
 from app.models.proveedor import Proveedor
@@ -26,6 +26,17 @@ router = APIRouter()
 def _es_usuario_solo_contable(email: str) -> bool:
     """Verifica si el usuario tiene acceso restringido solo al área Contable."""
     return email.lower() in [e.lower() for e in EMAILS_OPERACIONES_CONTABLE]
+
+
+# Lo que ve y toca un colaborador (no socio): ingresos y gastos. Retiros y
+# distribuciones son movimientos de los socios: solo ellos los ven o modifican.
+TIPOS_COLABORADOR = (TipoOperacion.INGRESO, TipoOperacion.GASTO)
+
+
+def _validar_tipo_para_usuario(usuario: Usuario, operacion: Operacion) -> None:
+    """403 si un colaborador intenta tocar un retiro o una distribución."""
+    if not usuario.es_socio and operacion.tipo_operacion not in TIPOS_COLABORADOR:
+        raise HTTPException(status_code=403, detail="Solo socios pueden ver o modificar retiros y distribuciones")
 
 
 def _validar_area_contable(email: str, area_id) -> None:
@@ -75,6 +86,10 @@ def get_operaciones(
             Operacion.descripcion.ilike(patron, escape="\\"),
         ))
 
+    # Colaboradores: solo ingresos y gastos (nunca retiros ni distribuciones)
+    if not current_user.es_socio:
+        query = query.filter(Operacion.tipo_operacion.in_(TIPOS_COLABORADOR))
+
     # Usuarios con acceso restringido solo ven operaciones del área Contable
     if _es_usuario_solo_contable(current_user.email):
         query = query.filter(Operacion.area_id == AREA_CONTABLE_ID)
@@ -120,7 +135,7 @@ def exportar_operaciones_excel(
     fecha_desde: date = Query(...),
     fecha_hasta: date = Query(...),
     db: Session = Depends(get_db),
-    current_user: Usuario = Depends(get_current_user)
+    current_user: Usuario = Depends(get_current_socio)
 ):
     if fecha_desde > fecha_hasta:
         raise HTTPException(
@@ -161,6 +176,8 @@ def anular_operacion(
     
     if not operacion:
         raise HTTPException(status_code=404, detail="Operación no encontrada")
+
+    _validar_tipo_para_usuario(current_user, operacion)
 
     # Usuarios restringidos solo pueden anular operaciones de su área
     if _es_usuario_solo_contable(current_user.email) and str(operacion.area_id) != AREA_CONTABLE_ID:
@@ -330,6 +347,7 @@ def actualizar_operacion(
     payload = data.model_dump(exclude_unset=True)
     # 1. Obtener operación (valida UUID y existencia)
     operacion = _obtener_operacion_o_404(db, operacion_id)
+    _validar_tipo_para_usuario(current_user, operacion)
 
     # Usuarios restringidos solo pueden editar operaciones de su área
     if _es_usuario_solo_contable(current_user.email):
