@@ -18,7 +18,7 @@ import anthropic
 import requests
 
 from app.core.config import settings
-from app.core.constants import CLAUDE_MODEL
+from app.services.claude_parametros import parametros_claude, texto_de_respuesta
 from app.core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -29,7 +29,7 @@ logger = get_logger(__name__)
 
 WIKIPEDIA_TIMEOUT = 15  # segundos
 CLAUDE_TIMEOUT = 30  # segundos
-# CLAUDE_MODEL importado de app.core.constants
+# Modelo y parámetros de Claude: app.services.claude_parametros
 
 # Headers requeridos por Wikipedia API
 WIKIPEDIA_HEADERS = {
@@ -221,14 +221,14 @@ Si no hay información relevante, responde: "No se encontró información públi
 Responde de forma concisa y profesional."""
         
         message = client.messages.create(
-            model=CLAUDE_MODEL,
+            **parametros_claude(),
             max_tokens=500,
             messages=[
                 {"role": "user", "content": prompt}
             ]
         )
         
-        respuesta = message.content[0].text if message.content else ""
+        respuesta = texto_de_respuesta(message)
         
         resultado["realizada"] = True
         resultado["observaciones"] = respuesta
@@ -308,14 +308,14 @@ Si no hay menciones relevantes, responde: "No se encontraron menciones relevante
 Responde de forma concisa y profesional."""
         
         message = client.messages.create(
-            model=CLAUDE_MODEL,
+            **parametros_claude(),
             max_tokens=400,
             messages=[
                 {"role": "user", "content": prompt}
             ]
         )
         
-        respuesta = message.content[0].text if message.content else ""
+        respuesta = texto_de_respuesta(message)
         
         resultado["realizada"] = True
         resultado["observaciones"] = respuesta

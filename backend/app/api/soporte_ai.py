@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 from app.core.security import get_current_user
-from app.core.constants import CLAUDE_MODEL
+from app.services.claude_parametros import parametros_claude, texto_de_respuesta
 from app.models.usuario import Usuario
 from app.schemas.soporte import SoporteRequest, SoporteResponse
 
@@ -248,13 +248,13 @@ async def soporte_ask(
         )
         
         response = client.messages.create(
-            model=CLAUDE_MODEL,
+            **parametros_claude(),
             max_tokens=2000,
             system=system_prompt_final,
             messages=messages
         )
         
-        respuesta_texto = response.content[0].text if response.content else "No pude procesar tu consulta."
+        respuesta_texto = texto_de_respuesta(response) or "No pude procesar tu consulta."
         
         # Limpiar cualquier markdown que haya quedado
         respuesta_limpia = limpiar_markdown(respuesta_texto)
@@ -302,7 +302,7 @@ async def soporte_ask_stream(
             client = anthropic.Anthropic(api_key=api_key)
             
             with client.messages.stream(
-                model=CLAUDE_MODEL,
+                **parametros_claude(),
                 max_tokens=2000,
                 system=system_prompt_final,
                 messages=messages

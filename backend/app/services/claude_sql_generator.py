@@ -6,7 +6,7 @@ Usa AIOrchestrator con system_prompt separado para mayor adherencia a reglas.
 from datetime import date
 
 from app.core.logger import get_logger
-from app.core.constants import CLAUDE_MAX_TOKENS, CLAUDE_TEMPERATURE
+from app.core.constants import CLAUDE_MAX_TOKENS
 from app.services.ai.ai_orchestrator import AIOrchestrator
 from app.services.sql_generator_prompts import build_sql_system_prompt
 
@@ -51,7 +51,6 @@ class ClaudeSQLGenerator:
                 prompt=user_prompt,
                 system_prompt=self._system_prompt,
                 max_tokens=CLAUDE_MAX_TOKENS,
-                temperature=CLAUDE_TEMPERATURE
             )
 
             if not sql_generado:
