@@ -55,7 +55,7 @@ export default function Indicadores({ onNavigate }) {
         className="flex items-center gap-2 text-text-secondary hover:text-text-primary mb-3 transition-colors"
       >
         <ArrowLeft size={18} />
-        <span className="text-sm">Volver al Dashboard</span>
+        <span className="text-sm">Volver al Resumen</span>
       </button>
 
       {/* Header */}
