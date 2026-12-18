@@ -24,15 +24,35 @@ def _fmt_usd(valor) -> str:
 
 
 def _fmt_pct(valor) -> str:
-    """Formatea porcentaje. Ej: 67.7 -> '67,7%'"""
+    """Formatea porcentaje. Ej: 67.7 -> '67,7%'. Sin dato -> '—' (nunca un 0 inventado)."""
     try:
         return f"{float(valor):.1f}%".replace(".", ",")
     except (TypeError, ValueError):
-        return "0,0%"
+        return "\u2014"
+
+
+def _fmt_rent(fila: dict) -> str:
+    """Rentabilidad de un área/oficina/trimestre en un período.
+
+    Sin ingresos la rentabilidad no existe: se dice "sin ingresos" en vez de
+    "0,0%", que se leería como "no ganó nada".
+    """
+    if not (fila or {}).get("ingresos_uyu"):
+        return "sin ingresos"
+    return _fmt_pct(fila.get("rentabilidad", 0) or 0)
+
+
+SIN_BASE = "sin base de comparación"
 
 
 def _fmt_delta(valor, es_porcentaje=False) -> str:
-    """Formatea delta con signo. Ej: -58.7 -> 'down 58,7%' / 1.9 -> 'up 1,9pp'"""
+    """Formatea delta con signo. Ej: -58.7 -> 'down 58,7%' / 1.9 -> 'up 1,9pp'.
+
+    None = sin base (período anterior en 0 o sin ingresos): se dice con
+    palabras, nunca como un número.
+    """
+    if valor is None:
+        return SIN_BASE
     try:
         v = float(valor)
         signo = "\u25b2" if v >= 0 else "\u25bc"
@@ -308,15 +328,17 @@ def _formatear_comparativo_para_narrativa(resultado_comparativo: dict) -> str:
         v_ant = _fmt_uyu((tot_ant.get(concepto) or {}).get("uyu", 0))
         v_act = _fmt_uyu((tot_act.get(concepto) or {}).get("uyu", 0))
         var = variaciones.get(f"{concepto}_uyu", {})
-        delta = _fmt_delta(var.get("porcentual", 0), es_porcentaje=True)
+        delta = _fmt_delta(var.get("porcentual"), es_porcentaje=True)
         abs_delta = _fmt_uyu(var.get("absoluta", 0))
         lineas.append(f"  {label:15s}  {per_ant}: {v_ant}  ->  {per_act}: {v_act}  ({delta}, {abs_delta})")
 
     neto_ant = tot_ant.get("resultado_neto", {})
     neto_act = tot_act.get("resultado_neto", {})
-    rent_ant = _fmt_pct(neto_ant.get("rentabilidad", 0))
-    rent_act = _fmt_pct(neto_act.get("rentabilidad", 0))
-    rent_delta = _fmt_delta(variaciones.get("rentabilidad_pp", 0))
+    rent_ant = _fmt_rent({"ingresos_uyu": (tot_ant.get("ingresos") or {}).get("uyu"),
+                          "rentabilidad": neto_ant.get("rentabilidad")})
+    rent_act = _fmt_rent({"ingresos_uyu": (tot_act.get("ingresos") or {}).get("uyu"),
+                          "rentabilidad": neto_act.get("rentabilidad")})
+    rent_delta = _fmt_delta(variaciones.get("rentabilidad_pp"))
     lineas.append(f"  {'Rentabilidad':15s}  {per_ant}: {rent_ant}  ->  {per_act}: {rent_act}  ({rent_delta})")
     lineas.append("")
 
@@ -331,9 +353,9 @@ def _formatear_comparativo_para_narrativa(resultado_comparativo: dict) -> str:
             a = areas_ant.get(area, {})
             b = areas_act.get(area, {})
             v = var_areas.get(area, {})
-            ing_delta = _fmt_delta(v.get("ingresos_porcentual", 0), es_porcentaje=True)
-            gas_delta = _fmt_delta(v.get("gastos_porcentual", 0), es_porcentaje=True)
-            r_delta = _fmt_delta(v.get("rentabilidad_pp", 0))
+            ing_delta = _fmt_delta(v.get("ingresos_porcentual"), es_porcentaje=True)
+            gas_delta = _fmt_delta(v.get("gastos_porcentual"), es_porcentaje=True)
+            r_delta = _fmt_delta(v.get("rentabilidad_pp"))
             lineas.append(
                 f"  {str(area):20s}  "
                 f"Ing {per_ant}: {_fmt_uyu(a.get('ingresos_uyu', 0))}  "
@@ -342,8 +364,8 @@ def _formatear_comparativo_para_narrativa(resultado_comparativo: dict) -> str:
                 f"Gas {per_ant}: {_fmt_uyu(a.get('gastos_uyu', 0))}  "
                 f"Gas {per_act}: {_fmt_uyu(b.get('gastos_uyu', 0))}  "
                 f"Var gas: {gas_delta}  "
-                f"Rent {per_ant}: {_fmt_pct(a.get('rentabilidad', 0))}  "
-                f"Rent {per_act}: {_fmt_pct(b.get('rentabilidad', 0))}  "
+                f"Rent {per_ant}: {_fmt_rent(a)}  "
+                f"Rent {per_act}: {_fmt_rent(b)}  "
                 f"Drent: {r_delta}"
             )
         lineas.append("")
@@ -359,7 +381,7 @@ def _formatear_comparativo_para_narrativa(resultado_comparativo: dict) -> str:
             t_ant = tickets_ant.get((area, tipo), {})
             t_act = tickets_act.get((area, tipo), {})
             v = (var_tickets.get(area, {}) or {}).get(tipo, {})
-            delta = _fmt_delta(v.get("ticket_porcentual", 0), es_porcentaje=True)
+            delta = _fmt_delta(v.get("ticket_porcentual"), es_porcentaje=True)
             lineas.append(
                 f"  {str(area):20s} {str(tipo):10s}  "
                 f"{per_ant}: {_fmt_uyu(t_ant.get('ticket_promedio_uyu', 0))}  "
@@ -381,14 +403,15 @@ def _formatear_comparativo_para_narrativa(resultado_comparativo: dict) -> str:
                 area_actual = area
             a = matriz_ant.get((area, loc), {})
             b = matriz_act.get((area, loc), {})
-            r_ant = float(a.get("rentabilidad") or 0)
-            r_act = float(b.get("rentabilidad") or 0)
-            delta_pp = r_act - r_ant
-            delta_str = _fmt_delta(delta_pp)
+            # Sin ingresos en alguno de los dos períodos no hay rentabilidad que comparar.
+            if a.get("ingresos_uyu") and b.get("ingresos_uyu"):
+                delta_str = _fmt_delta(float(b.get("rentabilidad") or 0) - float(a.get("rentabilidad") or 0))
+            else:
+                delta_str = _fmt_delta(None)
             lineas.append(
                 f"    {str(loc):15s}  "
-                f"{per_ant}: {_fmt_pct(r_ant)}  "
-                f"{per_act}: {_fmt_pct(r_act)}  "
+                f"{per_ant}: {_fmt_rent(a)}  "
+                f"{per_act}: {_fmt_rent(b)}  "
                 f"D: {delta_str}"
             )
         lineas.append("")
@@ -403,15 +426,15 @@ def _formatear_comparativo_para_narrativa(resultado_comparativo: dict) -> str:
             a = loc_ant.get(loc, {})
             b = loc_act.get(loc, {})
             v = var_loc.get(loc, {})
-            delta = _fmt_delta(v.get("ingresos_porcentual", 0), es_porcentaje=True)
-            r_delta = _fmt_delta(v.get("rentabilidad_pp", 0))
+            delta = _fmt_delta(v.get("ingresos_porcentual"), es_porcentaje=True)
+            r_delta = _fmt_delta(v.get("rentabilidad_pp"))
             lineas.append(
                 f"  {str(loc):15s}  "
                 f"Ing {per_ant}: {_fmt_uyu(a.get('ingresos_uyu', 0))}  "
                 f"Ing {per_act}: {_fmt_uyu(b.get('ingresos_uyu', 0))}  "
                 f"Var: {delta}  "
-                f"Rent {per_ant}: {_fmt_pct(a.get('rentabilidad', 0))}  "
-                f"Rent {per_act}: {_fmt_pct(b.get('rentabilidad', 0))}  "
+                f"Rent {per_ant}: {_fmt_rent(a)}  "
+                f"Rent {per_act}: {_fmt_rent(b)}  "
                 f"Drent: {r_delta}"
             )
         lineas.append("")
@@ -426,7 +449,7 @@ def _formatear_comparativo_para_narrativa(resultado_comparativo: dict) -> str:
             a = socios_ant.get(socio, {})
             b = socios_act.get(socio, {})
             v = var_socios.get(socio, {})
-            delta = _fmt_delta(v.get("porcentual", 0), es_porcentaje=True)
+            delta = _fmt_delta(v.get("porcentual"), es_porcentaje=True)
             total_ant = a.get("total_pesificado", a.get("monto_uyu", 0))
             total_act = b.get("total_pesificado", b.get("monto_uyu", 0))
             lineas.append(
@@ -459,12 +482,12 @@ def _formatear_comparativo_para_narrativa(resultado_comparativo: dict) -> str:
                 aviso = f"  *** SOLO EN {per_act}"
             elif ops_act and ops_act < 30:
                 aviso = f"  *** DATOS INCOMPLETOS EN {per_act} ({ops_act} ops)"
-            delta_ing = _fmt_delta(v.get("ingresos_porcentual", 0), es_porcentaje=True)
-            delta_rent = _fmt_delta(v.get("rentabilidad_pp", 0))
+            delta_ing = _fmt_delta(v.get("ingresos_porcentual"), es_porcentaje=True)
+            delta_rent = _fmt_delta(v.get("rentabilidad_pp"))
             lineas.append(
                 f"  {nombre:18s}  "
-                f"{per_ant}: {_fmt_uyu(a.get('ingresos_uyu', 0))} / {_fmt_pct(a.get('rentabilidad', 0) or 0)}  "
-                f"{per_act}: {_fmt_uyu(b.get('ingresos_uyu', 0))} / {_fmt_pct(b.get('rentabilidad', 0) or 0)}  "
+                f"{per_ant}: {_fmt_uyu(a.get('ingresos_uyu', 0))} / {_fmt_rent(a)}  "
+                f"{per_act}: {_fmt_uyu(b.get('ingresos_uyu', 0))} / {_fmt_rent(b)}  "
                 f"Var: {delta_ing} / {delta_rent}{aviso}"
             )
         lineas.append("")

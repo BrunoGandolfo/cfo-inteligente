@@ -87,6 +87,7 @@ REGLA 4: Si un campo está vacío o null (proveedor, cliente, descripción): "No
 REGLA 5: NUNCA decir "único/única/solo/solamente" sin que los datos muestren COUNT=1.
 
 REGLA 6: Si los datos no incluyen un período anterior, NO inventar comparaciones.
+REGLA 6B: Una variación null o "sin base de comparación" significa que en el período anterior el valor era 0 o no existía. Decilo así ("no había facturación en 2025 contra la cual comparar"). NUNCA la reemplaces por un porcentaje, por 0% ni por "sin cambios".
 
 REGLA 7: Proyecciones SOLO si el usuario las pide explícitamente.
 

@@ -1,4 +1,25 @@
-"""Cálculo de variaciones entre períodos para informes comparativos."""
+"""Cálculo de variaciones entre períodos para informes comparativos.
+
+Sin base no hay variación: si el período anterior es 0 (o no existe), la
+variación porcentual queda en None, y la de rentabilidad también si en
+alguno de los dos períodos no hubo ingresos (la rentabilidad no existe).
+Un 0 en su lugar se narra como "sin cambios" o "+N pp" contra un período
+sin datos: una cifra falsa sobre la que se toman decisiones.
+"""
+
+
+def _pct(anterior: float, actual: float):
+    """Variación % redondeada a 1 decimal, o None si no hay base (anterior = 0)."""
+    if not anterior:
+        return None
+    return round((actual - anterior) / anterior * 100, 1)
+
+
+def _pp(rent_anterior: float, rent_actual: float, ingresos_anterior: float, ingresos_actual: float):
+    """Diferencia de rentabilidad en puntos, o None si en algún período no hubo ingresos."""
+    if not ingresos_anterior or not ingresos_actual:
+        return None
+    return round(rent_actual - rent_anterior, 1)
 
 
 def _calcular_variaciones(informe_ant: dict, informe_act: dict) -> dict:
@@ -31,7 +52,7 @@ def _calcular_variaciones(informe_ant: dict, informe_act: dict) -> dict:
         ant = _monto_uyu(totales_ant, concepto)
         act = _monto_uyu(totales_act, concepto)
         absoluta = round(act - ant, 2)
-        porcentual = round(absoluta / ant * 100, 1) if ant != 0 else 0
+        porcentual = _pct(ant, act)
         variaciones[f"{concepto}_uyu"] = {
             "absoluta": absoluta,
             "porcentual": porcentual,
@@ -40,7 +61,8 @@ def _calcular_variaciones(informe_ant: dict, informe_act: dict) -> dict:
     # Rentabilidad global (puntos porcentuales)
     rent_ant = totales_ant.get("resultado_neto", {}).get("rentabilidad", 0) or 0
     rent_act = totales_act.get("resultado_neto", {}).get("rentabilidad", 0) or 0
-    variaciones["rentabilidad_pp"] = round(rent_act - rent_ant, 1)
+    variaciones["rentabilidad_pp"] = _pp(rent_ant, rent_act,
+                                         _monto_uyu(totales_ant, "ingresos"), _monto_uyu(totales_act, "ingresos"))
 
     # Por área
     areas_ant = {x["area"]: x for x in informe_ant.get("por_area", [])}
@@ -58,10 +80,10 @@ def _calcular_variaciones(informe_ant: dict, informe_act: dict) -> dict:
         rent_b = b.get("rentabilidad", 0) or 0
         variaciones["por_area"][area] = {
             "ingresos_absoluta": round(ing_act - ing_ant, 2),
-            "ingresos_porcentual": round((ing_act - ing_ant) / ing_ant * 100, 1) if ing_ant != 0 else 0,
+            "ingresos_porcentual": _pct(ing_ant, ing_act),
             "gastos_absoluta": round(gas_act - gas_ant, 2),
-            "gastos_porcentual": round((gas_act - gas_ant) / gas_ant * 100, 1) if gas_ant != 0 else 0,
-            "rentabilidad_pp": round(rent_b - rent_a, 1),
+            "gastos_porcentual": _pct(gas_ant, gas_act),
+            "rentabilidad_pp": _pp(rent_a, rent_b, ing_ant, ing_act),
         }
 
     # Por localidad
@@ -77,8 +99,8 @@ def _calcular_variaciones(informe_ant: dict, informe_act: dict) -> dict:
         rent_b = b.get("rentabilidad", 0) or 0
         variaciones["por_localidad"][loc] = {
             "ingresos_absoluta": round(ing_act - ing_ant, 2),
-            "ingresos_porcentual": round((ing_act - ing_ant) / ing_ant * 100, 1) if ing_ant != 0 else 0,
-            "rentabilidad_pp": round(rent_b - rent_a, 1),
+            "ingresos_porcentual": _pct(ing_ant, ing_act),
+            "rentabilidad_pp": _pp(rent_a, rent_b, ing_ant, ing_act),
         }
 
     # Por socio (distribuciones)
@@ -92,7 +114,7 @@ def _calcular_variaciones(informe_ant: dict, informe_act: dict) -> dict:
         m_act = b.get("total_pesificado", b.get("monto_uyu", 0)) or 0
         variaciones["por_socio"][socio] = {
             "absoluta": round(m_act - m_ant, 2),
-            "porcentual": round((m_act - m_ant) / m_ant * 100, 1) if m_ant != 0 else 0,
+            "porcentual": _pct(m_ant, m_act),
         }
 
     # Ticket promedio por área
@@ -108,7 +130,7 @@ def _calcular_variaciones(informe_ant: dict, informe_act: dict) -> dict:
         variaciones["ticket_promedio_por_area"].setdefault(area, {})
         variaciones["ticket_promedio_por_area"][area][tipo] = {
             "ticket_absoluta": round(ticket_act - ticket_ant, 2),
-            "ticket_porcentual": round((ticket_act - ticket_ant) / ticket_ant * 100, 1) if ticket_ant != 0 else 0,
+            "ticket_porcentual": _pct(ticket_ant, ticket_act),
             "cantidad_ant": a.get("cantidad", 0) or 0,
             "cantidad_act": b.get("cantidad", 0) or 0,
         }
@@ -127,8 +149,8 @@ def _calcular_variaciones(informe_ant: dict, informe_act: dict) -> dict:
         rent_b = b.get("rentabilidad", 0) or 0
         variaciones["por_trimestre"][nombres_q.get(q, f"Q{q}")] = {
             "ingresos_absoluta": round(ing_act - ing_ant, 2),
-            "ingresos_porcentual": round((ing_act - ing_ant) / ing_ant * 100, 1) if ing_ant != 0 else 0,
-            "rentabilidad_pp": round(rent_b - rent_a, 1),
+            "ingresos_porcentual": _pct(ing_ant, ing_act),
+            "rentabilidad_pp": _pp(rent_a, rent_b, ing_ant, ing_act),
             "solo_en_ant": ing_ant > 0 and ing_act == 0,
             "solo_en_act": ing_ant == 0 and ing_act > 0,
         }
