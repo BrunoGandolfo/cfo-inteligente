@@ -14,7 +14,7 @@ import { USUARIOS_ACCESO_EXPEDIENTES_CASOS, USUARIOS_ACCESO_ALA } from '../utils
 export default function Soporte({ onNavigate }) {
   const [input, setInput] = useState('');
   const { mensajes, loading, enviarMensaje, limpiarChat } = useSoporte();
-  const chatEndRef = useRef(null);
+  const mensajesRef = useRef(null);
   const inputRef = useRef(null);
 
   // Detectar si es socio
@@ -27,11 +27,11 @@ export default function Soporte({ onNavigate }) {
   // Estado para sección de documentación de Expedientes
   const [expedientesDocOpen, setExpedientesDocOpen] = useState(false);
 
-  // Auto-scroll al último mensaje
+  // Auto-scroll al último mensaje, solo dentro de la caja del chat:
+  // scrollIntoView desplazaba también la página entera (y el encabezado).
   useEffect(() => {
-    if (chatEndRef.current) {
-      chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
+    const caja = mensajesRef.current;
+    if (caja) caja.scrollTo({ top: caja.scrollHeight, behavior: 'smooth' });
   }, [mensajes]);
 
   // Focus en input al cargar
@@ -101,14 +101,14 @@ export default function Soporte({ onNavigate }) {
   const mensajeBienvenida = mensajes.length === 0;
 
   return (
-    <div className="h-[calc(100vh-6rem)] flex flex-col max-w-4xl mx-auto">
+    <div className="h-[calc(100dvh-7rem)] lg:h-[calc(100dvh-7.5rem)] flex flex-col max-w-4xl mx-auto">
       {/* Botón volver */}
       <button 
         onClick={() => onNavigate?.('dashboard')}
         className="flex items-center gap-2 text-text-secondary hover:text-text-primary mb-3 px-2 transition-colors"
       >
         <ArrowLeft size={18} />
-        <span className="text-sm">Volver al Dashboard</span>
+        <span className="text-sm">Volver al Resumen</span>
       </button>
 
       {/* Header */}
@@ -134,7 +134,7 @@ export default function Soporte({ onNavigate }) {
       </div>
 
       {/* Área de mensajes */}
-      <div className="flex-1 overflow-y-auto bg-surface rounded-xl border border-border p-4 space-y-4">
+      <div ref={mensajesRef} className="flex-1 overflow-y-auto bg-surface rounded-xl border border-border p-4 space-y-4">
         {/* Mensaje de bienvenida */}
         {mensajeBienvenida && (
           <div className="max-w-2xl mx-auto">
@@ -433,7 +433,6 @@ export default function Soporte({ onNavigate }) {
           <span className="inline-block w-2 h-4 bg-success animate-pulse ml-1" />
         )}
 
-        <div ref={chatEndRef} />
       </div>
 
       {/* Input */}
