@@ -85,3 +85,22 @@ def test_rentabilidad_global_y_cruce_area_oficina_sin_base():
     mercedes = next(l for l in lineas if "MERCEDES" in l and "2026: 87,7%" in l)
     assert "2025: sin ingresos" in mercedes
     assert "87,7pp" not in mercedes  # antes: "D: ▲ 87,7pp" contra un año sin datos
+
+
+def test_sin_base_tambien_cuando_falta_el_periodo_actual():
+    """Si el período sin ingresos es el ACTUAL, el texto lo muestra en esa columna."""
+    act = {**ACT, "por_area": [{"area": "Jurídica", "ingresos_uyu": 0, "gastos_uyu": 5000, "rentabilidad": 0}]}
+    v = _calcular_variaciones(ANT, act)["por_area"]["Jurídica"]
+    assert v["ingresos_porcentual"] == -100.0  # con base: cayó 100 %
+    assert v["rentabilidad_pp"] is None         # sin ingresos en 2026 no hay rentabilidad
+    informe = {"tipo": "informe_comparativo", "periodos": [
+        {"periodo": {"descripcion": "2025"}, **ANT}, {"periodo": {"descripcion": "2026"}, **act}],
+        "variaciones": _calcular_variaciones(ANT, act)}
+    linea = next(l for l in _formatear_comparativo_para_narrativa(informe).splitlines() if "Jurídica" in l and "Rent" in l)
+    assert "Rent 2025: 40,0%" in linea and "Rent 2026: sin ingresos" in linea
+
+
+def test_regla_del_prompt_no_asume_que_falta_el_periodo_anterior():
+    from app.core.cfo_narrative_prompt import CFO_NARRATIVE_SYSTEM_PROMPT
+    regla = next(l for l in CFO_NARRATIVE_SYSTEM_PROMPT.splitlines() if l.startswith("REGLA 6B"))
+    assert "uno de los dos períodos" in regla and "Mirá en los datos cuál" in regla
