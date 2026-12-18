@@ -76,7 +76,7 @@ export function FilterDrawer({
       {/* DRAWER - Slide down desde top */}
       <div 
         className={`
-          fixed top-16 left-0 right-0 z-40
+          fixed top-16 left-0 lg:left-[232px] right-0 z-40
           bg-surface
           border-b border-border
           transition-transform duration-300 ease-in-out

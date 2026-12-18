@@ -15,7 +15,7 @@ from app.schemas.operacion import (
     IngresoCreate, GastoCreate, RetiroCreate, DistribucionCreate, OperacionUpdate
 )
 from app.services import operacion_service
-from app.services.actividad_service import registrar_actividad
+from app.services.actividad_service import nombres_de_quien_cargo, registrar_actividad
 from app.services.excel_export_service import generar_excel_operaciones
 import uuid
 from app.core.access_control import EMAILS_OPERACIONES_CONTABLE, AREA_CONTABLE_ID
@@ -54,6 +54,8 @@ def get_operaciones(
         .limit(limit)\
         .all()
     
+    cargado_por = nombres_de_quien_cargo(db, [op.id for op in operaciones])
+
     result = []
     for op in operaciones:
         result.append({
@@ -72,7 +74,8 @@ def get_operaciones(
             "localidad": op.localidad.value if op.localidad else None,
             "cliente": op.cliente,
             "proveedor": op.proveedor,
-            "descripcion": op.descripcion
+            "descripcion": op.descripcion,
+            "cargado_por": cargado_por.get(op.id),
         })
     
     return result

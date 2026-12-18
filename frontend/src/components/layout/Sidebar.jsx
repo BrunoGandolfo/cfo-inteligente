@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Home, FileText, Settings, Sparkles, Lock, Users, HelpCircle, BarChart3, Scale, Briefcase, Shield, Calculator } from 'lucide-react';
+import { Home, FileText, Settings, Sparkles, Lock, Users, HelpCircle, BarChart3, Scale, Briefcase, Shield, Calculator, List, TrendingUp } from 'lucide-react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import ChangePasswordModal from '../auth/ChangePasswordModal';
@@ -21,17 +21,17 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
 
   // Items completos para socios
   const allItems = [
-    { key: 'Dashboard', icon: Home, label: 'Dashboard', action: onDashboardToggle },
-    { key: 'Expedientes', icon: Scale, label: 'Expedientes', action: onExpedientesToggle },
-    { key: 'Notarial', icon: FileText, label: 'Notarial', action: onNotarialToggle },
-    { key: 'ALA', icon: Shield, label: 'ALA', action: onALAToggle },
-    { key: 'Contable', icon: Calculator, label: 'Contable', action: onContableToggle },
-    { key: 'Casos', icon: Briefcase, label: 'Casos', action: onCasosToggle },
-    { key: 'Operaciones', icon: FileText, label: 'Operaciones', action: onOpsToggle },
-    { key: 'CFO AI', icon: Sparkles, label: 'CFO AI', action: onChatToggle, highlight: true },
-    { key: 'Indicadores', icon: BarChart3, label: 'Indicadores', action: onIndicadoresToggle },
-    { key: 'Dudas', icon: HelpCircle, label: 'Dudas', action: onSoporteToggle },
-    { key: 'Configuración', icon: Settings, label: 'Configuración' },
+    { key: 'Dashboard', icon: Home, label: 'Resumen', action: onDashboardToggle, grupo: 'Finanzas' },
+    { key: 'Expedientes', icon: Scale, label: 'Expedientes', action: onExpedientesToggle, grupo: 'Legal' },
+    { key: 'Notarial', icon: FileText, label: 'Notarial', action: onNotarialToggle, grupo: 'Legal' },
+    { key: 'ALA', icon: Shield, label: 'ALA', action: onALAToggle, grupo: 'Legal' },
+    { key: 'Contable', icon: Calculator, label: 'Contable', action: onContableToggle, grupo: 'Herramientas' },
+    { key: 'Casos', icon: Briefcase, label: 'Casos', action: onCasosToggle, grupo: 'Legal' },
+    { key: 'Operaciones', icon: List, label: 'Operaciones', action: onOpsToggle, grupo: 'Finanzas' },
+    { key: 'CFO AI', icon: Sparkles, label: 'CFO AI', action: onChatToggle, highlight: true, grupo: 'Finanzas' },
+    { key: 'Indicadores', icon: BarChart3, label: 'Indicadores', action: onIndicadoresToggle, grupo: 'Finanzas' },
+    { key: 'Dudas', icon: HelpCircle, label: 'Dudas', action: onSoporteToggle, grupo: 'Herramientas' },
+    { key: 'Configuración', icon: Settings, label: 'Configuración', grupo: 'Herramientas' },
   ];
 
   // Lógica de filtrado de items según rol y permisos
@@ -67,63 +67,74 @@ export function Sidebar({ active = 'Dashboard', onChatToggle, onOpsToggle, onSop
         return allItems.filter(item => visibleKeys.includes(item.key));
       })();
 
+  const GRUPOS = ['Finanzas', 'Legal', 'Herramientas'];
+  const userName = localStorage.getItem('userName') || 'Usuario';
+  const inicialesUsuario = userName.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
+
+  const itemClase = (isActive) => clsx(
+    'w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors duration-150',
+    // Navegación de un solo color: el acento marca solo dónde estás.
+    isActive
+      ? 'bg-accent-soft text-accent font-semibold'
+      : 'text-text-secondary font-medium hover:bg-surface-alt hover:text-text-primary'
+  );
+
   return (
-    <aside className={`hidden lg:flex lg:flex-col w-[250px] shrink-0 border-r border-border bg-surface justify-between sticky self-start ${esSocio ? 'top-16 h-[calc(100vh-4rem)]' : 'top-20 h-[calc(100vh-5rem)]'}`}>
-      <nav className="px-3 py-4 space-y-0.5">
-        {items.map(({ key, icon: Icon, label, action, highlight }) => {
-          const isActive = active === key;
-          const isToolSection = key === 'CFO AI';
+    <aside className="hidden lg:flex lg:flex-col fixed inset-y-0 left-0 z-40 w-[232px] border-r border-border bg-surface">
+      {/* Marca */}
+      <div className="flex items-center gap-2.5 h-16 px-5 border-b border-border shrink-0">
+        <div className="w-[30px] h-[30px] rounded-lg bg-accent flex items-center justify-center shrink-0">
+          <TrendingUp className="w-4 h-4 text-white" strokeWidth={2.25} />
+        </div>
+        <div className="flex flex-col min-w-0 leading-tight">
+          <span className="text-sm font-semibold text-text-primary">CFO Inteligente</span>
+          <span className="text-xs text-text-muted truncate">Conexión Consultora</span>
+        </div>
+      </div>
+
+      {/* Navegación agrupada por área */}
+      <nav aria-label="Menú principal" className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-5">
+        {GRUPOS.map((grupo) => {
+          const delGrupo = items.filter((item) => item.grupo === grupo);
+          if (delGrupo.length === 0) return null;
           return (
-            <React.Fragment key={key}>
-              {isToolSection ? (
-                <div className="my-3 mx-3 border-t border-border" />
-              ) : null}
-              <button
-                onClick={action}
-                className={clsx(
-                  'relative w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-150',
-                  // Navegación de un solo color: el acento marca solo dónde estás.
-                  isActive
-                    ? 'bg-accent-soft text-accent'
-                    : 'text-text-secondary hover:bg-surface-alt hover:text-text-primary'
-                )}
-              >
-                <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
-                <span>{label}</span>
-                {highlight ? (
-                  <span className="ml-auto text-[10px] uppercase tracking-wide font-semibold border border-accent/30 text-accent px-1.5 py-0.5 rounded">
-                    Beta
-                  </span>
-                ) : null}
-              </button>
-            </React.Fragment>
+            <div key={grupo} className="flex flex-col gap-0.5">
+              <span className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">{grupo}</span>
+              {delGrupo.map(({ key, icon: Icon, label, action, highlight }) => (
+                <button key={key} type="button" onClick={action} className={itemClase(active === key)} aria-current={active === key ? 'page' : undefined}>
+                  <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  <span>{label}</span>
+                  {highlight ? (
+                    <span className="ml-auto text-[10px] font-semibold text-accent border border-accent/30 rounded px-1.5 py-px">BETA</span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
           );
         })}
       </nav>
-      
-      {/* Botones de administración */}
-      <div className="px-3 py-3 border-t border-border">
-        {/* Administrar usuarios - solo socios */}
-        {esSocio && (
-          <button
-            onClick={() => setShowAdminModal(true)}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-text-secondary hover:bg-surface-alt hover:text-text-primary transition-colors mb-0.5"
-          >
-            <Users className="w-[18px] h-[18px]" strokeWidth={1.75} />
+
+      {/* Usuario y cuenta */}
+      <div className="px-3 py-3 border-t border-border flex flex-col gap-0.5 shrink-0">
+        {esSocio ? (
+          <button type="button" onClick={() => setShowAdminModal(true)} className={itemClase(false)}>
+            <Users className="w-4 h-4" strokeWidth={2} />
             <span>Administrar usuarios</span>
           </button>
-        )}
-        
-        {/* Cambiar Contraseña - visible para todos */}
-        <button
-          onClick={() => setShowPasswordModal(true)}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-text-secondary hover:bg-surface-alt hover:text-text-primary transition-colors"
-        >
-          <Lock className="w-[18px] h-[18px]" strokeWidth={1.75} />
+        ) : null}
+        <button type="button" onClick={() => setShowPasswordModal(true)} className={itemClase(false)}>
+          <Lock className="w-4 h-4" strokeWidth={2} />
           <span>Cambiar contraseña</span>
         </button>
+        <div className="flex items-center gap-2.5 px-2.5 pt-3 mt-1 border-t border-border">
+          <div className="w-7 h-7 rounded-full bg-surface-alt border border-border-strong flex items-center justify-center text-xs font-semibold text-text-primary">{inicialesUsuario}</div>
+          <div className="flex flex-col min-w-0 leading-tight">
+            <span className="text-[13px] font-medium text-text-primary truncate">{userName}</span>
+            <span className="text-xs text-text-muted">{esSocio ? 'Socio' : 'Colaborador'}</span>
+          </div>
+        </div>
       </div>
-      
+
       {/* Modal de cambio de contraseña */}
       <ChangePasswordModal 
         isOpen={showPasswordModal} 

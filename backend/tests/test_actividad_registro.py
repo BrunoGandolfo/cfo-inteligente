@@ -156,3 +156,35 @@ class TestRegistroEdicionYAnulacion:
             AccionActividad.ANULAR.value,
         ]
         assert actividades[-1].usuario_id == usuario_test.id
+
+
+class TestQuienCargo:
+    """El listado de operaciones informa quién cargó cada una (solo lectura)."""
+
+    def test_devuelve_nombre_de_quien_creo(self, db_session, usuario_test, ingreso):
+        from app.services.actividad_service import nombres_de_quien_cargo
+        db_session.flush()
+        assert nombres_de_quien_cargo(db_session, [ingreso.id]) == {ingreso.id: usuario_test.nombre}
+
+    def test_edicion_no_cambia_quien_cargo(self, db_session, usuario_test, ingreso):
+        from app.models import Usuario
+        from app.services.actividad_service import nombres_de_quien_cargo, registrar_actividad
+        otro = Usuario(email="otro.editor@test.com", nombre="Otro Editor", es_socio=False)
+        db_session.add(otro)
+        db_session.flush()
+        registrar_actividad(db_session, ingreso.id, otro.id, AccionActividad.EDITAR)
+        db_session.flush()
+        assert nombres_de_quien_cargo(db_session, [ingreso.id]) == {ingreso.id: usuario_test.nombre}
+
+    def test_operacion_sin_registro_queda_fuera(self, db_session):
+        import uuid
+        from app.services.actividad_service import nombres_de_quien_cargo
+        assert nombres_de_quien_cargo(db_session, [uuid.uuid4()]) == {}
+        assert nombres_de_quien_cargo(db_session, []) == {}
+
+    def test_listado_incluye_cargado_por(self, db_session, usuario_test, ingreso):
+        from app.api.operaciones import get_operaciones
+        db_session.flush()
+        filas = get_operaciones(db=db_session, limit=100, current_user=usuario_test)
+        fila = next(f for f in filas if f["id"] == str(ingreso.id))
+        assert fila["cargado_por"] == usuario_test.nombre

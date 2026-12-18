@@ -1,19 +1,45 @@
-import { useState } from 'react';
-import MetricsGrid from '../components/metrics/MetricsGrid';
+import { useMemo, useState } from 'react';
+import PropTypes from 'prop-types';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { Plus, Loader2 } from 'lucide-react';
 import ModalIngreso from '../components/modals/ModalIngreso';
 import ModalGasto from '../components/modals/ModalGasto';
 import ModalRetiro from '../components/modals/ModalRetiro';
 import ModalDistribucion from '../components/modals/ModalDistribucion';
 import { useMetrics } from '../hooks/useMetrics';
-import { formatMoney } from '../utils/formatters';
-import Button from '../components/ui/Button';
-import ChartsSection from '../components/charts/ChartsSection';
 import { useOperations } from '../hooks/useOperations';
 import { useChartData } from '../hooks/useChartData';
+import { useEvolucion12m } from '../hooks/useEvolucion12m';
+import { useChartColors } from '../hooks/useChartColors';
+import { useFilters } from '../hooks/useFilters';
+import { formatMoney } from '../utils/formatters';
+import { ultimosMeses, porMes, variacion, porArea, porLocalidad } from '../utils/agregados';
 import ActiveFilters from '../components/filters/ActiveFilters';
-import { TrendingUp, TrendingDown, Wallet, Users } from 'lucide-react';
-import OperationButton from '../components/operations/OperationButton';
+import KpiStrip from '../components/dashboard/KpiStrip';
+import EvolucionChart from '../components/dashboard/EvolucionChart';
+import AreasPanel from '../components/dashboard/AreasPanel';
+import UltimasOperaciones from '../components/dashboard/UltimasOperaciones';
 import ColaboradorView from './ColaboradorView';
+
+/** Botón de acción del encabezado: el primero es el principal (relleno). */
+function Accion({ children, onClick, loading, principal = false }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={loading}
+      className={principal
+        ? 'inline-flex items-center gap-2 min-h-[40px] px-3.5 rounded-lg bg-accent text-white font-semibold text-sm hover:bg-accent-hover disabled:opacity-60 transition-colors'
+        : 'inline-flex items-center gap-2 min-h-[40px] px-3.5 rounded-lg border border-border-strong bg-surface text-text-primary font-medium text-sm hover:bg-surface-alt disabled:opacity-60 transition-colors'}
+    >
+      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : principal ? <Plus className="w-4 h-4" strokeWidth={2.5} /> : null}
+      {children}
+    </button>
+  );
+}
+
+Accion.propTypes = { children: PropTypes.node, onClick: PropTypes.func, loading: PropTypes.bool, principal: PropTypes.bool };
 
 function Dashboard() {
   // Verificar si el usuario es socio (solo socios ven el dashboard completo)
@@ -29,101 +55,92 @@ function Dashboard() {
   const [loadingRetiro, setLoadingRetiro] = useState(false);
   const [loadingDistrib, setLoadingDistrib] = useState(false);
 
-  const { loading, metricas, filtros, refreshKey } = useMetrics();
+  const { loading, metricas, refreshKey } = useMetrics();
   const { operacionesAll, refetch } = useOperations(refreshKey);
-  const { operaciones: chartData, loading: chartLoading } = useChartData();
+  const { operaciones: chartData } = useChartData();
+  const { operaciones: ops12m, loading: loading12m } = useEvolucion12m();
+  const { from, to, localidad } = useFilters();
+  const colores = useChartColors();
+
+  const moneda = metricas?.ingresos?.moneda || 'UYU';
+
+  const serie = useMemo(() => porMes(ops12m, ultimosMeses(to, 12), moneda), [ops12m, to, moneda]);
+  const areas = useMemo(() => porArea(chartData, moneda), [chartData, moneda]);
+  const localidades = useMemo(() => porLocalidad(chartData, moneda), [chartData, moneda]);
+
+  // Comparación con el mes anterior: solo tiene sentido si el filtro mira un único mes.
+  const unSoloMes = format(from, 'yyyy-MM') === format(to, 'yyyy-MM');
+  const actual = serie[serie.length - 1];
+  const previo = serie[serie.length - 2];
+  const rent = (m) => (m && m.ingresos > 0 ? ((m.ingresos - m.gastos) / m.ingresos) * 100 : null);
+  const varIngresos = unSoloMes && actual && previo ? variacion(actual.ingresos, previo.ingresos) : null;
+  const varGastos = unSoloMes && actual && previo ? variacion(actual.gastos, previo.gastos) : null;
+  const varRentabilidad = unSoloMes && rent(actual) !== null && rent(previo) !== null ? rent(actual) - rent(previo) : null;
 
   // Si no es socio, mostrar vista simplificada de colaborador
   if (!esSocio) {
     return <ColaboradorView />;
   }
 
-  // Helper function para obtener nombre del mes actual
-  const getCurrentMonthName = () => {
-    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    return months[new Date().getMonth()];
-  };
-
-  // 🔍 DIAGNÓSTICO Dashboard
-
   if (loading) {
-    return <div className="min-h-screen bg-bg flex items-center justify-center text-text-secondary">Cargando...</div>;
+    return <div className="min-h-[60vh] flex items-center justify-center text-text-secondary">Cargando…</div>;
   }
 
-  const moneda = metricas?.ingresos?.moneda || 'UYU';
   const ingresosVal = metricas?.ingresos?.valor || 0;
   const gastosVal = metricas?.gastos?.valor || 0;
-  const margenOperativo = typeof metricas?.rentabilidad === 'number' ? metricas.rentabilidad.toFixed(2) : '0.00';
+  const margenOperativo = typeof metricas?.rentabilidad === 'number'
+    ? metricas.rentabilidad.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    : '0,0';
   const areaLider = metricas?.area_lider || null;
+  const areaLiderPct = areas.find((a) => a.nombre === areaLider)?.porcentaje || 0;
+
+  const periodo = unSoloMes
+    ? format(from, "MMMM yyyy", { locale: es })
+    : `${format(from, 'd MMM', { locale: es })} – ${format(to, 'd MMM yyyy', { locale: es })}`;
+  const lugar = localidad === 'Todas' ? 'Montevideo y Mercedes' : localidad;
+  const monedaTexto = moneda === 'USD' ? 'en dólares' : 'en pesos uruguayos';
 
   return (
     <>
-      <div className="pt-2">
-        <MetricsGrid
-          ingresos={formatMoney(ingresosVal, moneda)}
-          gastos={formatMoney(gastosVal, moneda)}
-          margenOperativo={margenOperativo}
-          areaLider={areaLider}
-        />
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="flex-1 min-w-[260px]">
+            <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Resumen financiero</h1>
+            <p className="mt-1 text-sm text-text-secondary"><span className="capitalize">{periodo}</span> · {lugar} · {monedaTexto}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Accion principal onClick={() => setShowIngreso(true)} loading={loadingIngreso}>Ingreso</Accion>
+            <Accion onClick={() => setShowGasto(true)} loading={loadingGasto}>Gasto</Accion>
+            <Accion onClick={() => setShowRetiro(true)} loading={loadingRetiro}>Retiro</Accion>
+            <Accion onClick={() => setShowDistrib(true)} loading={loadingDistrib}>Distribución</Accion>
+          </div>
+        </div>
 
         <ActiveFilters />
 
-        <ChartsSection operaciones={chartData || []} />
+        <KpiStrip
+          ingresos={formatMoney(ingresosVal, moneda)}
+          gastos={formatMoney(gastosVal, moneda)}
+          rentabilidad={margenOperativo}
+          areaLider={areaLider}
+          areaPorcentaje={areaLiderPct}
+          varIngresos={varIngresos}
+          varGastos={varGastos}
+          varRentabilidad={varRentabilidad}
+          mesAnterior={previo?.mes}
+          serieIngresos={serie.slice(-8).map((m) => m.ingresos)}
+          serieGastos={serie.slice(-8).map((m) => m.gastos)}
+          colores={colores}
+        />
 
-        <section className="px-4 xl:px-6 mb-8">
-          <h2 className="text-sm font-medium text-text-secondary mb-4">Registrar operación</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-5">
-              
-              <OperationButton
-                variant="ingreso"
-                title="Registrar Ingreso"
-                description="Facturación, cobros y ventas del estudio"
-                lastActivity={`${getCurrentMonthName()} ${new Date().getFullYear()}: ${formatMoney(ingresosVal, moneda)}`}
-                shortcut="⌘ + 1"
-                icon={TrendingUp}
-                onClick={() => setShowIngreso(true)}
-                loading={loadingIngreso}
-                disabled={loadingIngreso}
-              />
-              
-              <OperationButton
-                variant="gasto"
-                title="Registrar Gasto"
-                description="Gastos operativos, servicios y honorarios"
-                lastActivity={`${getCurrentMonthName()} ${new Date().getFullYear()}: ${formatMoney(gastosVal, moneda)}`}
-                shortcut="⌘ + 2"
-                icon={TrendingDown}
-                onClick={() => setShowGasto(true)}
-                loading={loadingGasto}
-                disabled={loadingGasto}
-              />
-              
-              <OperationButton
-                variant="retiro"
-                title="Retiro de Empresa"
-                description="Retiros vinculados a operaciones de la empresa"
-                lastActivity="Se realiza a fin de mes"
-                shortcut="⌘ + 3"
-                icon={Wallet}
-                onClick={() => setShowRetiro(true)}
-                loading={loadingRetiro}
-                disabled={loadingRetiro}
-              />
-              
-              <OperationButton
-                variant="distribucion"
-                title="Distribución de Utilidades"
-                description="Distribución mensual de utilidades entre socios"
-                lastActivity="Se realiza a fin de mes"
-                shortcut="⌘ + 4"
-                icon={Users}
-                onClick={() => setShowDistrib(true)}
-                loading={loadingDistrib}
-                disabled={loadingDistrib}
-              />
-              
-            </div>
-        </section>
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <div className="xl:col-span-2 min-w-0">
+            <EvolucionChart serie={serie} moneda={moneda} colores={colores} loading={loading12m} />
+          </div>
+          <AreasPanel areas={areas} localidades={localidades} moneda={moneda} colores={colores} />
+        </div>
+
+        <UltimasOperaciones operaciones={operacionesAll} moneda={moneda} />
       </div>
 
       {showIngreso ? (

@@ -4,7 +4,7 @@ import { LOCALIDADES } from '../../utils/constants';
 export function LocalityFilter({ value, onChange, compact = false }) {
   
   // Clases base comunes
-  const baseClasses = "border-2 border-accent bg-surface text-text-primary dark:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all shadow-sm hover:shadow-md cursor-pointer";
+  const baseClasses = "border-2 border-accent/50 bg-surface text-text-primary rounded-md focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all shadow-sm hover:shadow-md cursor-pointer";
   
   // Clases específicas según modo
   const sizeClasses = compact
