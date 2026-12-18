@@ -1,0 +1,77 @@
+event: token
+data: Este 
+
+event: token
+data: mes 
+
+event: token
+data: la 
+
+event: token
+data: rentabilidad 
+
+event: token
+data: es 
+
+event: token
+data: del 
+
+event: token
+data: **48,
+
+event: token
+data: 2 
+
+event: token
+data: %**.
+
+event: token
+data: 
+data: 
+data: | 
+
+event: token
+data: Concepto 
+
+event: token
+data: | 
+
+event: token
+data: Monto 
+
+event: token
+data: |
+data: 
+
+event: token
+data: |---|---:
+
+event: token
+data: |
+data: 
+
+event: token
+data: | 
+
+event: token
+data: Ingresos 
+
+event: token
+data: | 
+
+event: token
+data: $ 
+
+event: token
+data: 3.
+
+event: token
+data: 665.
+
+event: token
+data: 536 
+
+event: token
+data: |
+data: 
+

@@ -119,6 +119,37 @@ class TestSSEFormat:
         assert "data: Línea 1" in resultado
         assert "data: Línea 2" in resultado
     
+    def test_sse_format_conserva_espacios_y_salto_final(self):
+        """Espacios de las puntas y salto de línea final tienen que viajar."""
+        from app.api.cfo_streaming import sse_format
+
+        assert sse_format("token", " mes ") == "event: token\ndata:  mes \n\n"
+        # "fila |\n": el salto final viaja como un renglón data vacío
+        assert sse_format("token", "fila |\n") == "event: token\ndata: fila |\ndata: \n\n"
+
+    def test_contrato_con_el_frontend(self):
+        """
+        Lo que emite el streaming para una respuesta con tabla tiene que ser
+        exactamente frontend/src/utils/sse_contrato_cfo.txt: el frontend tiene
+        un test que reconstruye el texto desde ese archivo (sseHelper.test.js).
+        """
+        from pathlib import Path
+        from app.api.cfo_streaming import sse_format
+
+        texto = "Este mes la rentabilidad es del **48,2 %**.\n\n| Concepto | Monto |\n|---|---:|\n| Ingresos | $ 3.665.536 |\n"
+        # Mismo corte que el streaming: acumula hasta fin de palabra o signo.
+        emitido, buffer = [], ""
+        for ch in texto:
+            buffer += ch
+            if ch in " \n.,!?:;)]}" and buffer.strip():
+                emitido.append(sse_format("token", buffer))
+                buffer = ""
+        if buffer.strip():
+            emitido.append(sse_format("token", buffer))
+
+        contrato = Path(__file__).resolve().parents[2] / "frontend" / "src" / "utils" / "sse_contrato_cfo.txt"
+        assert "".join(emitido) == contrato.read_text(encoding="utf-8")
+
     def test_sse_format_con_caracteres_especiales(self):
         """sse_format debe manejar caracteres especiales (español)"""
         from app.api.cfo_streaming import sse_format
