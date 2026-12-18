@@ -7,6 +7,8 @@ export function crearTurnos() {
   let ultimo = 0;
   return {
     tomar: () => ++ultimo,
+    /** El turno actual, sin tomar uno nuevo (para no cancelar lo que esté en curso). */
+    actual: () => ultimo,
     vigente: (turno) => turno === ultimo,
   };
 }

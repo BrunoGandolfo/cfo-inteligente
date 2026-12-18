@@ -63,7 +63,9 @@ function CFOAI() {
   const alNueva = () => { turnos.tomar(); setVerHistorial(false); nuevaConversacion(); textareaRef.current?.focus(); };
   const alEliminar = async (id) => {
     if (!window.confirm('¿Borrar esta conversación? Deja de aparecer en tu historial.')) return;
-    if (await eliminar(id) && id === conversationId) nuevaConversacion();
+    const turno = turnos.actual();
+    // Solo limpiar si era la abierta y el usuario no hizo nada más mientras se borraba.
+    if (await eliminar(id) && id === conversationId && turnos.vigente(turno)) nuevaConversacion();
   };
 
   if (!esSocio) {

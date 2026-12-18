@@ -25,3 +25,17 @@ test('empezar una nueva o preguntar invalida una carga en curso', async () => {
   if (turnos.vigente(t)) pantalla = mensajes;
   assert.equal(pantalla, 'nueva');
 });
+
+test('borrar respeta lo que el usuario hizo mientras se borraba', async () => {
+  const turnos = crearTurnos();
+  let pantalla = 'A';
+  const turno = turnos.actual();      // borra A (no cancela nada en curso)
+  turnos.tomar();                     // mientras tanto abre B
+  pantalla = 'B';
+  await esperar(5);
+  if (turnos.vigente(turno)) pantalla = 'nueva';
+  assert.equal(pantalla, 'B');
+  const otro = turnos.actual();       // borra sin hacer nada más
+  await esperar(5);
+  assert.ok(turnos.vigente(otro));
+});
