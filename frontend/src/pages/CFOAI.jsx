@@ -5,6 +5,7 @@ import MensajeCFO from '../components/cfo/MensajeCFO';
 import { useConversaciones } from '../hooks/useConversaciones';
 import { useStreamingChat } from '../hooks/useStreamingChat';
 import { estadoLimite } from '../utils/conversaciones';
+import { crearTurnos } from '../utils/turnos';
 
 const SUGERENCIAS = [
   ['¿Cuál es la rentabilidad de este mes?', 'Ingresos, gastos y margen'],
@@ -22,6 +23,9 @@ function CFOAI() {
   const [verHistorial, setVerHistorial] = useState(false);
   const scrollRef = useRef(null);
   const textareaRef = useRef(null);
+  // Abrir una conversación es asíncrono: si mientras carga el usuario abre otra,
+  // empieza una nueva o pregunta, la carga vieja ya no debe aplicarse.
+  const turnos = useRef(crearTurnos()).current;
 
   const limite = estadoLimite(messages);
   const actual = conversaciones.find((c) => c.id === conversationId);
@@ -44,17 +48,19 @@ function CFOAI() {
 
   const enviar = useCallback((pregunta) => {
     if (!pregunta.trim() || isTyping || limite === 'limite') return;
+    turnos.tomar();
     setTexto('');
     sendMessage(pregunta);
-  }, [isTyping, limite, sendMessage]);
+  }, [isTyping, limite, sendMessage, turnos]);
 
   const alAbrir = async (id) => {
     setVerHistorial(false);
+    const turno = turnos.tomar();
     if (id === conversationId) return;
     const mensajes = await abrir(id);
-    if (mensajes) cargarConversacion(id, mensajes);
+    if (mensajes && turnos.vigente(turno)) cargarConversacion(id, mensajes);
   };
-  const alNueva = () => { setVerHistorial(false); nuevaConversacion(); textareaRef.current?.focus(); };
+  const alNueva = () => { turnos.tomar(); setVerHistorial(false); nuevaConversacion(); textareaRef.current?.focus(); };
   const alEliminar = async (id) => {
     if (!window.confirm('¿Borrar esta conversación? Deja de aparecer en tu historial.')) return;
     if (await eliminar(id) && id === conversationId) nuevaConversacion();
