@@ -14,6 +14,7 @@ const Contratos = lazy(() => import('./pages/Contratos'));
 const Casos = lazy(() => import('./pages/Casos'));
 const ALA = lazy(() => import('./pages/ALA'));
 const Contable = lazy(() => import('./pages/Contable'));
+const Operaciones = lazy(() => import('./pages/Operaciones'));
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home');
@@ -105,13 +106,15 @@ function App() {
         return <Contable />;
       case 'casos':
         return <Casos />;
+      case 'operaciones':
+        return <Operaciones />;
       case 'soporte':
         return <Soporte onNavigate={setCurrentPage} />;
       case 'indicadores':
         return <Indicadores onNavigate={setCurrentPage} />;
       case 'dashboard':
       default:
-        return <Dashboard />;
+        return <Dashboard onNavigate={setCurrentPage} />;
     }
   };
 

@@ -41,7 +41,7 @@ function Accion({ children, onClick, loading, principal = false }) {
 
 Accion.propTypes = { children: PropTypes.node, onClick: PropTypes.func, loading: PropTypes.bool, principal: PropTypes.bool };
 
-function Dashboard() {
+function Dashboard({ onNavigate }) {
   // Verificar si el usuario es socio (solo socios ven el dashboard completo)
   const esSocio = localStorage.getItem('esSocio')?.toLowerCase() === 'true';
 
@@ -147,7 +147,7 @@ function Dashboard() {
           <AreasPanel areas={areas} localidades={localidades} moneda={moneda} colores={colores} />
         </div>
 
-        <UltimasOperaciones operaciones={ultimas} moneda={moneda} />
+        <UltimasOperaciones operaciones={ultimas} moneda={moneda} onVerTodas={onNavigate ? () => onNavigate('operaciones') : undefined} />
       </div>
 
       {showIngreso ? (
@@ -201,4 +201,5 @@ function Dashboard() {
     </>
   );
 }
+Dashboard.propTypes = { onNavigate: PropTypes.func };
 export default Dashboard;

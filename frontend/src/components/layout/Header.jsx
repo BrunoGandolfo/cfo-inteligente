@@ -11,7 +11,7 @@ import MonedaToggle from '../filters/MonedaToggle';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import toast from 'react-hot-toast';
-import axiosClient from '../../services/api/axiosClient';
+import { exportarExcel } from '../../services/exportarExcel';
 
 export function Header({ onMobileMenuToggle }) {
   const [now, setNow] = useState(new Date());
@@ -62,35 +62,9 @@ export function Header({ onMobileMenuToggle }) {
   };
 
   const handleExportExcel = async () => {
+    setExportingExcel(true);
     try {
-      setExportingExcel(true);
-      const params = new URLSearchParams();
-      params.append('fecha_desde', format(from, 'yyyy-MM-dd'));
-      params.append('fecha_hasta', format(to, 'yyyy-MM-dd'));
-
-      const response = await axiosClient.get(
-        `/api/operaciones/export-excel?${params.toString()}`,
-        { responseType: 'blob' }
-      );
-
-      const blob = new Blob([response.data], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const contentDisposition = response.headers['content-disposition'];
-      a.download = contentDisposition
-        ? contentDisposition.split('filename=')[1]?.replace(/"/g, '')
-        : `operaciones_${format(new Date(), 'yyyy-MM-dd')}.xlsx`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      toast.success('Excel descargado');
-    } catch (error) {
-      console.error('Error exportando Excel:', error);
-      toast.error('Error al exportar Excel');
+      await exportarExcel(from, to);
     } finally {
       setExportingExcel(false);
     }
