@@ -111,7 +111,7 @@ export default function Indicadores({ onNavigate }) {
 
       {/* Error */}
       {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg mb-4">
+        <div className="bg-danger/10 border border-danger/30 text-danger px-4 py-3 rounded-lg mb-4">
           {error}
         </div>
       )}
@@ -119,7 +119,7 @@ export default function Indicadores({ onNavigate }) {
       {/* Loading */}
       {loading && !indicadores && (
         <div className="flex items-center justify-center py-12">
-          <RefreshCw className="w-8 h-8 text-blue-500 animate-spin" />
+          <RefreshCw className="w-8 h-8 text-accent animate-spin" />
         </div>
       )}
 
@@ -132,8 +132,8 @@ export default function Indicadores({ onNavigate }) {
             valor={`$ ${formatearIndicador(indicadores.ui?.valor, 4)}`}
             subtitulo={`Actualización diaria — ${indicadores.ui?.fuente || ''}`}
             icono={TrendingUp}
-            colorBorde="border-amber-500"
-            colorIcono="text-amber-500"
+            colorBorde="border-warning"
+            colorIcono="text-warning"
           />
 
           {/* UR */}
@@ -142,8 +142,8 @@ export default function Indicadores({ onNavigate }) {
             valor={`$ ${formatearIndicador(indicadores.ur?.valor, 2)}`}
             subtitulo={`Actualización mensual — ${indicadores.ur?.fuente || ''}`}
             icono={TrendingUp}
-            colorBorde="border-cyan-500"
-            colorIcono="text-cyan-500"
+            colorBorde="border-info"
+            colorIcono="text-info"
           />
 
           {/* BPC */}
@@ -152,8 +152,8 @@ export default function Indicadores({ onNavigate }) {
             valor={`$ ${formatearIndicador(indicadores.bpc?.valor, 0)}`}
             subtitulo={`Actualización anual — ${indicadores.bpc?.fuente || ''}`}
             icono={Landmark}
-            colorBorde="border-rose-500"
-            colorIcono="text-rose-500"
+            colorBorde="border-danger"
+            colorIcono="text-danger"
           />
 
           {/* Inflación */}
@@ -162,8 +162,8 @@ export default function Indicadores({ onNavigate }) {
             valor={`${formatearIndicador(indicadores.inflacion?.valor, 2)} %`}
             subtitulo={`Últimos 12 meses — ${indicadores.inflacion?.fuente || ''}`}
             icono={Percent}
-            colorBorde="border-red-500"
-            colorIcono="text-red-500"
+            colorBorde="border-danger"
+            colorIcono="text-danger"
           />
 
           {/* USD */}
@@ -172,8 +172,8 @@ export default function Indicadores({ onNavigate }) {
             valor={`C: ${formatearPesos(indicadores.cotizaciones?.usd?.compra)} / V: ${formatearPesos(indicadores.cotizaciones?.usd?.venta)}`}
             subtitulo="DolarApi — Tiempo real"
             icono={DollarSign}
-            colorBorde="border-green-500"
-            colorIcono="text-green-500"
+            colorBorde="border-success"
+            colorIcono="text-success"
           />
         </div>
       )}

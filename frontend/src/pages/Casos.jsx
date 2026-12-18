@@ -116,10 +116,10 @@ function Casos() {
 
   const getPrioridadBadge = (prioridad) => {
     const colors = {
-      critica: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-      alta: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-      media: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-      baja: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+      critica: 'bg-danger/10 text-danger',
+      alta: 'bg-warning/10 text-warning',
+      media: 'bg-warning/10 text-warning',
+      baja: 'bg-success/10 text-success'
     };
 
     const labels = {
@@ -138,10 +138,10 @@ function Casos() {
 
   const getEstadoBadge = (estado) => {
     const colors = {
-      pendiente: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
-      en_proceso: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-      requiere_accion: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-      cerrado: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+      pendiente: 'bg-surface-alt text-text-primary dark:text-text-secondary',
+      en_proceso: 'bg-accent/10 text-accent',
+      requiere_accion: 'bg-warning/10 text-warning',
+      cerrado: 'bg-success/10 text-success'
     };
 
     const labels = {

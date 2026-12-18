@@ -117,7 +117,7 @@ function App() {
 
   const fallback = (
     <div className="flex items-center justify-center h-screen">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent"></div>
     </div>
   );
 
@@ -126,8 +126,8 @@ function App() {
   return (
     <ErrorBoundary>
       {isValidating ? (
-        <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-          <div className="text-slate-400">Verificando sesión...</div>
+        <div className="min-h-screen bg-bg flex items-center justify-center">
+          <div className="text-text-muted">Verificando sesión...</div>
         </div>
       ) : currentPage === 'home' ? (
         <>

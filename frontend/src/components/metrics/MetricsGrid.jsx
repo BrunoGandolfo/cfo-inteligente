@@ -9,29 +9,29 @@ export function MetricsGrid({ ingresos, gastos, margenOperativo, areaLider }) {
         title="Ingresos del mes"
         value={ingresos}
         icon={TrendingUp}
-        colorClass="text-emerald-600 dark:text-emerald-400"
-        iconBgClass="bg-emerald-500/10"
+        colorClass="text-success"
+        iconBgClass="bg-success/10"
       />
       <MetricCard
         title="Gastos del mes"
         value={gastos}
         icon={TrendingDown}
-        colorClass="text-rose-600 dark:text-rose-400"
-        iconBgClass="bg-rose-500/10"
+        colorClass="text-danger"
+        iconBgClass="bg-danger/10"
       />
       <MetricCard
         title="Rentabilidad"
         value={`${margenOperativo}%`}
         icon={LineChart}
-        colorClass="text-blue-600 dark:text-blue-400"
-        iconBgClass="bg-blue-500/10"
+        colorClass="text-accent"
+        iconBgClass="bg-accent/10"
       />
       <MetricCard
-        title="Area lider"
+        title="Área líder"
         value={areaLider || '\u2014'}
         icon={Trophy}
-        colorClass="text-amber-600 dark:text-amber-400"
-        iconBgClass="bg-amber-500/10"
+        colorClass="text-text-secondary"
+        iconBgClass="bg-surface-alt"
       />
     </section>
   );

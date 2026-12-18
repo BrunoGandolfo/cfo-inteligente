@@ -7,7 +7,7 @@ function valueSizeClass(value) {
   const len = String(value ?? '').length;
   if (len >= 12) return 'text-lg xl:text-xl';
   if (len >= 9) return 'text-xl xl:text-2xl';
-  return 'text-2xl xl:text-3xl';
+  return 'text-[26px] xl:text-[30px] leading-tight';
 }
 
 export function MetricCard({ title, value, icon: Icon, colorClass, iconBgClass }) {
@@ -16,19 +16,19 @@ export function MetricCard({ title, value, icon: Icon, colorClass, iconBgClass }
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <Card className="p-5 xl:p-6">
-        <div className="flex items-start gap-4">
+        {/* Patrón de KPI moderno: etiqueta arriba, cifra protagonista abajo,
+            ícono chico como pista de color (el número se lee primero). */}
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <p className="text-[13px] font-medium text-text-secondary truncate">{title}</p>
           {Icon ? (
-            <div className={`flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center ${iconBgClass || 'bg-surface-alt'}`}>
-              <Icon className={`w-5 h-5 ${colorClass}`} strokeWidth={2} />
+            <div className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${iconBgClass || 'bg-surface-alt'}`}>
+              <Icon className={`w-4 h-4 ${colorClass}`} strokeWidth={2} />
             </div>
           ) : null}
-          <div className="flex-1 min-w-0">
-            <p className="text-sm text-text-secondary mb-1 truncate">{title}</p>
-            <p className={`${sizeClass} font-semibold tabular-nums tracking-tight text-text-primary truncate`}>
-              {value}
-            </p>
-          </div>
         </div>
+        <p className={`${sizeClass} font-semibold tabular-nums tracking-tight text-text-primary truncate`}>
+          {value}
+        </p>
       </Card>
     </motion.div>
   );

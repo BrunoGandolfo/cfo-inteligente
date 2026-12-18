@@ -4,11 +4,11 @@ import { useTheme } from '../../hooks/useTheme';
 export function ThemeToggle() {
   const { dark, toggle } = useTheme();
   return (
-    <button onClick={toggle} className="px-2 py-1 rounded-md hover:bg-gray-100 dark:hover:bg-slate-800" aria-label="Tema">
+    <button onClick={toggle} className="px-2 py-1 rounded-md hover:bg-surface-alt" aria-label="Tema">
       {dark ? (
-        <SunMedium className="w-5 h-5 text-yellow-400" />
+        <SunMedium className="w-5 h-5 text-warning" />
       ) : (
-        <Moon className="w-5 h-5 text-gray-700 dark:text-slate-200" />
+        <Moon className="w-5 h-5 text-text-secondary dark:text-text-primary" />
       )}
     </button>
   );

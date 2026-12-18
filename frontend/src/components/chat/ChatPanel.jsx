@@ -157,16 +157,16 @@ export function ChatPanel({ isOpen, onClose }) {
 
             {/* Indicador de conversación activa */}
             {conversationId && messages.length > 0 && (
-              <div className="px-4 py-2 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-800/30">
+              <div className="px-4 py-2 bg-accent/10 border-b border-accent/30">
                 <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
-                    <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+                  <div className="flex items-center gap-2 text-accent">
+                    <span className="w-2 h-2 bg-accent rounded-full animate-pulse"></span>
                     <span className="font-medium">Conversación activa</span>
-                    <span className="text-blue-500/70">- Recordando contexto</span>
+                    <span className="text-accent">- Recordando contexto</span>
                   </div>
                   <button
                     onClick={handleClearHistory}
-                    className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
+                    className="text-accent hover:text-accent-hover font-medium"
                     title="Iniciar nueva conversación"
                   >
                     🔄 Nueva
@@ -234,7 +234,7 @@ export function ChatPanel({ isOpen, onClose }) {
                     className={clsx(
                       'px-3 py-2.5 rounded-2xl text-sm font-sans relative',
                       msg.role === 'user'
-                        ? 'bg-blue-600 text-white rounded-tr-sm max-w-[85%]'
+                        ? 'bg-accent text-white rounded-tr-sm max-w-[85%]'
                         : 'bg-surface-alt text-text-primary rounded-tl-sm max-w-full'
                     )}
                   >
@@ -254,7 +254,7 @@ export function ChatPanel({ isOpen, onClose }) {
                           disabled={exportando === msg.backendId}
                           className={clsx(
                             'flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm',
-                            'bg-blue-600 hover:bg-blue-700 text-white',
+                            'bg-accent hover:bg-accent-hover text-white',
                             'disabled:opacity-50 disabled:cursor-not-allowed',
                             'transition-all duration-200 shadow-sm hover:shadow-md'
                           )}
@@ -302,8 +302,8 @@ export function ChatPanel({ isOpen, onClose }) {
 
             {/* Avisos de límite de mensajes */}
             {mensajesUsuario >= 25 && mensajesUsuario < 27 && (
-              <div className="mx-4 mb-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/30 rounded-lg">
-                <p className="text-sm text-yellow-700 dark:text-yellow-400 flex items-center gap-2">
+              <div className="mx-4 mb-2 p-3 bg-warning/10 border border-warning/30 rounded-lg">
+                <p className="text-sm text-warning flex items-center gap-2">
                   <span>⚠️</span>
                   <span>Quedan pocos mensajes en esta conversación. Considerá iniciar una nueva para mejor precisión.</span>
                 </p>
@@ -311,14 +311,14 @@ export function ChatPanel({ isOpen, onClose }) {
             )}
             
             {mensajesUsuario >= 27 && (
-              <div className="mx-4 mb-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/30 rounded-lg">
-                <p className="text-sm text-red-700 dark:text-red-400 flex items-center gap-2 mb-2">
+              <div className="mx-4 mb-2 p-3 bg-danger/10 border border-danger/30 rounded-lg">
+                <p className="text-sm text-danger flex items-center gap-2 mb-2">
                   <span>🔴</span>
                   <span>Límite de conversación alcanzado. Iniciá una nueva conversación para continuar.</span>
                 </p>
                 <button
                   onClick={handleClearHistory}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors"
+                  className="px-4 py-2 bg-danger-solid hover:bg-danger-solid/90 text-white rounded-lg text-sm font-medium transition-colors"
                 >
                   🔄 Nueva conversación
                 </button>
@@ -342,7 +342,7 @@ export function ChatPanel({ isOpen, onClose }) {
                     'text-text-primary text-sm',
                     'placeholder-text-muted',
                     'border border-border',
-                    'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                    'focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent',
                     'disabled:opacity-50 disabled:cursor-not-allowed',
                     'transition-all duration-200'
                   )}
@@ -353,10 +353,10 @@ export function ChatPanel({ isOpen, onClose }) {
                   disabled={!input.trim() || isTyping}
                   className={clsx(
                     'p-2.5 rounded-xl shrink-0',
-                    'bg-blue-600 hover:bg-blue-700 text-white',
-                    'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600',
+                    'bg-accent hover:bg-accent-hover text-white',
+                    'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent/90',
                     'transition-all duration-200 hover:shadow-md',
-                    'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2'
+                    'focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2'
                   )}
                   aria-label="Enviar mensaje"
                 >

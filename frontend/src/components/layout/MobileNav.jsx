@@ -122,18 +122,18 @@ export function MobileNav({ isOpen, onClose, onChatToggle, onOpsToggle, onSoport
                     className={clsx(
                       'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all',
                       highlight
-                        ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 font-semibold'
+                        ? 'text-accent bg-accent/10 font-semibold'
                         : indicadorItem
-                        ? 'text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
+                        ? 'text-accent hover:bg-accent/10'
                         : supportItem
-                        ? 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20'
+                        ? 'text-success hover:bg-success/10'
                         : 'text-text-primary hover:bg-surface-alt'
                     )}
                   >
                     <Icon className={clsx('w-5 h-5', highlight && 'animate-pulse')} />
                     <span>{label}</span>
                     {highlight && (
-                      <span className="ml-auto text-xs bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">
+                      <span className="ml-auto text-xs bg-accent/10 text-accent px-2 py-0.5 rounded-full">
                         Beta
                       </span>
                     )}
@@ -166,7 +166,7 @@ export function MobileNav({ isOpen, onClose, onChatToggle, onOpsToggle, onSoport
                 {/* Cerrar sesión */}
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-danger hover:bg-danger/10"
                 >
                   <LogOut className="w-5 h-5" />
                   <span>Cerrar sesión</span>

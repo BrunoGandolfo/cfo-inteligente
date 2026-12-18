@@ -2,9 +2,9 @@ export const LOCALIDADES = ['Montevideo', 'Mercedes'];
 export const OPERACION_TIPOS = ['INGRESO', 'GASTO', 'RETIRO', 'DISTRIBUCION'];
 
 export const TIPO_CONFIG = {
-  INGRESO: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  GASTO: 'bg-coral-50 text-coral-700 border-coral-200',
-  RETIRO: 'bg-amber-50 text-amber-700 border-amber-200',
-  DISTRIBUCION: 'bg-blue-50 text-blue-700 border-blue-200',
+  INGRESO: 'bg-success/10 text-success border-success/30',
+  GASTO: 'bg-danger/10 text-danger border-danger/30',
+  RETIRO: 'bg-warning/10 text-warning border-warning/30',
+  DISTRIBUCION: 'bg-accent/10 text-accent border-accent/30',
 };
 

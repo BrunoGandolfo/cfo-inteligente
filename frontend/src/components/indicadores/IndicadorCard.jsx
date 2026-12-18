@@ -8,7 +8,7 @@ import PropTypes from 'prop-types';
 import { motion } from 'framer-motion';
 import Card from '../ui/Card';
 
-export function IndicadorCard({ titulo, valor, subtitulo, icono: Icon, colorBorde = 'border-blue-500', colorIcono = 'text-blue-500' }) {
+export function IndicadorCard({ titulo, valor, subtitulo, icono: Icon, colorBorde = 'border-accent', colorIcono = 'text-accent' }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}

@@ -117,8 +117,8 @@ export function Header({ onMobileMenuToggle }) {
           <>
             {/* ZONA 1: Ícono TrendingUp */}
             <div className="w-[180px] flex items-center justify-center px-4 shrink-0">
-              <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
-                <TrendingUp className="w-14 h-14 text-emerald-600 dark:text-emerald-400" />
+              <div className="p-3 rounded-lg bg-success/10">
+                <TrendingUp className="w-14 h-14 text-success" />
               </div>
             </div>
 
@@ -136,7 +136,7 @@ export function Header({ onMobileMenuToggle }) {
             <div className="w-[180px] flex items-center gap-3 justify-end px-4 shrink-0">
               <ThemeToggle />
               <button
-                className="inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium text-red-400 border border-red-400/30 rounded-lg hover:bg-red-500/10 hover:border-red-400/50 transition-all duration-200"
+                className="inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium text-text-secondary border border-border rounded-md hover:text-danger hover:border-danger/40 hover:bg-danger/5 transition-colors duration-150"
                 onClick={() => {
                   toast.success('Sesión cerrada correctamente');
                   setTimeout(() => {
@@ -154,6 +154,14 @@ export function Header({ onMobileMenuToggle }) {
           {/* ═══════════════════════════════════════════════════════════════ */}
           {/* HEADER PARA SOCIOS */}
           {/* ═══════════════════════════════════════════════════════════════ */}
+          {/* Marca (solo escritorio, alineada con el menú lateral) */}
+          <div className="hidden lg:flex items-center gap-2.5 w-[250px] shrink-0 px-6 h-full border-r border-border">
+            <div className="w-7 h-7 rounded-md bg-accent flex items-center justify-center">
+              <TrendingUp className="w-4 h-4 text-white" strokeWidth={2.25} />
+            </div>
+            <span className="text-[15px] font-semibold tracking-tight text-text-primary">CFO Inteligente</span>
+          </div>
+
           {/* ZONA 1: Centro - ADAPTATIVO */}
           <div className="flex-1 min-w-0 flex items-center justify-center px-2 xl:px-6">
             <div className="flex items-center gap-2 xl:gap-3 text-sm min-w-0">
@@ -179,14 +187,14 @@ export function Header({ onMobileMenuToggle }) {
                   {/* Botón FILTROS (visible hasta 2XL) */}
                   <button
                     onClick={() => setIsFilterDrawerOpen(!isFilterDrawerOpen)}
-                    className="flex 2xl:hidden items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-info bg-info/10 hover:bg-info/20 transition-colors shrink-0"
+                    className="flex 2xl:hidden items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-surface hover:bg-surface-alt transition-colors shrink-0"
                     aria-label="Abrir filtros"
                     aria-expanded={isFilterDrawerOpen}
                   >
-                    <Filter className="w-4 h-4 text-info" />
-                    <span className="text-sm font-medium text-info">Filtros</span>
+                    <Filter className="w-4 h-4 text-text-secondary" />
+                    <span className="text-sm font-medium text-text-primary">Filtros</span>
                     {activeFiltersCount > 0 ? (
-                      <span className="px-1.5 py-0.5 text-xs font-bold text-white bg-info rounded-full">
+                      <span className="px-1.5 py-0.5 text-[11px] font-semibold text-white bg-accent rounded-full">
                         {activeFiltersCount}
                       </span>
                     ) : null}
@@ -245,7 +253,7 @@ export function Header({ onMobileMenuToggle }) {
             </span>
             
             <button
-              className="inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium text-red-400 border border-red-400/30 rounded-lg hover:bg-red-500/10 hover:border-red-400/50 transition-all duration-200 shrink-0"
+              className="inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium text-text-secondary border border-border rounded-md hover:text-danger hover:border-danger/40 hover:bg-danger/5 transition-colors duration-150 shrink-0"
               onClick={() => {
                 toast.success('Sesión cerrada correctamente');
                 setTimeout(() => {
