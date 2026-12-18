@@ -16,7 +16,8 @@ from app.core.cfo_narrative_prompt import (
     build_cfo_user_message,
 )
 from app.core.config import settings
-from app.core.constants import CLAUDE_MAX_TOKENS, CLAUDE_MAX_TOKENS_INFORME, CLAUDE_MODEL
+from app.core.constants import CLAUDE_MAX_TOKENS, CLAUDE_MAX_TOKENS_INFORME
+from app.services.claude_parametros import parametros_claude
 from app.core.logger import get_logger
 from app.services.cfo_ai_service import ejecutar_consulta_cfo
 from app.services.conversacion_service import ConversacionService
@@ -220,9 +221,8 @@ def _stream_claude_response(
     word_buffer = ""
 
     with client.messages.stream(
-        model=CLAUDE_MODEL,
+        **parametros_claude(),
         max_tokens=max_tokens,
-        extra_body={"temperature": 0.1},
         system=system_prompt,
         messages=[{"role": "user", "content": user_message}],
     ) as stream:

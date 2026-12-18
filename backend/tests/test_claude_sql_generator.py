@@ -197,14 +197,13 @@ class TestGenerarSQL:
 class TestContextoYPrompt:
     """Tests del contexto y construcción de prompt"""
     
-    def test_prompt_usa_temperatura_baja(self, mock_orchestrator):
-        """Debe usar temperatura baja para SQL determinístico"""
+    def test_prompt_no_envia_temperatura(self, mock_orchestrator):
+        """Claude Sonnet 5.5 rechaza temperature: el generador no la envía"""
         generator = ClaudeSQLGenerator()
         generator.generar_sql("Test")
         
         call_kwargs = mock_orchestrator.complete.call_args.kwargs
-        # Temperatura debe ser baja (0-0.3) para SQL
-        assert call_kwargs.get('temperature', 0) <= 0.3
+        assert 'temperature' not in call_kwargs
     
     def test_prompt_usa_max_tokens_suficientes(self, mock_orchestrator):
         """Debe usar suficientes tokens para SQL complejo"""

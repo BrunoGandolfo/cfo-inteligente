@@ -140,6 +140,7 @@ class TestAIOrchestatorComplete:
                 mock_client = Mock()
                 mock_response = Mock()
                 mock_content = Mock()
+                mock_content.type = "text"
                 mock_content.text = "Respuesta de Claude"
                 mock_response.content = [mock_content]
                 mock_client.messages.create.return_value = mock_response
@@ -165,6 +166,7 @@ class TestAIOrchestatorComplete:
                 mock_client = Mock()
                 mock_response = Mock()
                 mock_content = Mock()
+                mock_content.type = "text"
                 mock_content.text = "Respuesta"
                 mock_response.content = [mock_content]
                 mock_client.messages.create.return_value = mock_response
@@ -193,6 +195,7 @@ class TestAIOrchestatorComplete:
                 mock_client = Mock()
                 mock_response = Mock()
                 mock_content = Mock()
+                mock_content.type = "text"
                 mock_content.text = "Respuesta"
                 mock_response.content = [mock_content]
                 mock_client.messages.create.return_value = mock_response
@@ -208,8 +211,8 @@ class TestAIOrchestatorComplete:
         call_kwargs = mock_client.messages.create.call_args.kwargs
         assert call_kwargs['max_tokens'] == 500
     
-    def test_complete_respeta_temperature(self):
-        """complete() debe pasar temperature a Claude"""
+    def test_complete_no_envia_temperature(self):
+        """Sonnet 5.5 rechaza temperature con 400: complete() la ignora"""
         # Arrange
         with patch('app.services.ai.ai_orchestrator.settings') as mock_settings:
             mock_settings.anthropic_api_key = "test"
@@ -218,6 +221,7 @@ class TestAIOrchestatorComplete:
                 mock_client = Mock()
                 mock_response = Mock()
                 mock_content = Mock()
+                mock_content.type = "text"
                 mock_content.text = "Respuesta"
                 mock_response.content = [mock_content]
                 mock_client.messages.create.return_value = mock_response
@@ -231,9 +235,53 @@ class TestAIOrchestatorComplete:
         
         # Assert
         call_kwargs = mock_client.messages.create.call_args.kwargs
-        # anthropic>=1.0: temperature viaja en extra_body, no como kwarg
-        assert call_kwargs['extra_body']['temperature'] == 0.7
         assert 'temperature' not in call_kwargs
+        assert 'temperature' not in call_kwargs.get('extra_body', {})
+        assert call_kwargs['model'] == "claude-sonnet-5-5"
+        assert call_kwargs['thinking'] == {"type": "between_tools"}
+        assert call_kwargs['output_config'] == {"effort": "high"}
+
+    def test_complete_lee_texto_aunque_venga_bloque_thinking_primero(self):
+        """La respuesta se lee por tipo de bloque, no por posición"""
+        with patch('app.services.ai.ai_orchestrator.settings') as mock_settings:
+            mock_settings.anthropic_api_key = "test"
+            
+            with patch('anthropic.Anthropic') as mock_anthropic:
+                mock_client = Mock()
+                bloque_thinking = Mock(spec=["type", "thinking"])
+                bloque_thinking.type = "thinking"
+                bloque_thinking.thinking = ""
+                bloque_texto = Mock()
+                bloque_texto.type = "text"
+                bloque_texto.text = "SELECT 1"
+                mock_response = Mock()
+                mock_response.content = [bloque_thinking, bloque_texto]
+                mock_client.messages.create.return_value = mock_response
+                mock_anthropic.return_value = mock_client
+                
+                from app.services.ai.ai_orchestrator import AIOrchestrator
+                orchestrator = AIOrchestrator()
+        
+        assert orchestrator.complete("Test") == "SELECT 1"
+
+    def test_complete_sin_texto_no_reintenta(self):
+        """Un rechazo (sin texto) devuelve None sin gastar 3 intentos"""
+        with patch('app.services.ai.ai_orchestrator.settings') as mock_settings:
+            mock_settings.anthropic_api_key = "test"
+            
+            with patch('anthropic.Anthropic') as mock_anthropic:
+                mock_client = Mock()
+                mock_response = Mock()
+                mock_response.content = []
+                mock_response.stop_reason = "refusal"
+                mock_client.messages.create.return_value = mock_response
+                mock_anthropic.return_value = mock_client
+                
+                from app.services.ai.ai_orchestrator import AIOrchestrator
+                orchestrator = AIOrchestrator()
+        
+        assert orchestrator.complete("Test") is None
+        assert mock_client.messages.create.call_count == 1
 
 
 # ══════════════════════════════════════════════════════════════
@@ -256,6 +304,7 @@ class TestAIOrchestatorRetries:
                 # Primera llamada falla, segunda exitosa
                 mock_response = Mock()
                 mock_content = Mock()
+                mock_content.type = "text"
                 mock_content.text = "Éxito en intento 2"
                 mock_response.content = [mock_content]
                 
@@ -333,6 +382,7 @@ class TestAIOrchestatorErrors:
                 
                 mock_response = Mock()
                 mock_content = Mock()
+                mock_content.type = "text"
                 mock_content.text = "OK"
                 mock_response.content = [mock_content]
                 
@@ -379,7 +429,7 @@ class TestAIOrchestatorConfig:
         """Claude debe usar el modelo configurado"""
         from app.services.ai.ai_orchestrator import AIOrchestrator
         
-        assert AIOrchestrator.CLAUDE_MODEL == "claude-sonnet-4-5-20250929"
+        assert AIOrchestrator.CLAUDE_MODEL == "claude-sonnet-5-5"
     
     def test_max_retries_es_3(self):
         """Max retries debe ser 3"""

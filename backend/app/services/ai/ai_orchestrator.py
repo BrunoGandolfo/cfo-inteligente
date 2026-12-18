@@ -15,6 +15,7 @@ from typing import Optional
 from app.core.config import settings
 from app.core.constants import CLAUDE_MODEL as _CLAUDE_MODEL
 from app.core.logger import get_logger
+from app.services.claude_parametros import parametros_claude, texto_de_respuesta
 
 logger = get_logger(__name__)
 
@@ -86,7 +87,8 @@ class AIOrchestrator:
             prompt: Prompt del usuario
             system_prompt: Prompt de sistema (opcional)
             max_tokens: Máximo tokens a generar
-            temperature: Creatividad (0.0-1.0)
+            temperature: Ignorado. Claude Sonnet 5.5 rechaza valores distintos
+                al de fábrica; se mantiene en la firma para no romper llamadas.
             timeout: Timeout en segundos por intento
             
         Returns:
@@ -104,12 +106,8 @@ class AIOrchestrator:
                 
                 # Construir kwargs
                 kwargs = {
-                    "model": self.CLAUDE_MODEL,
+                    **parametros_claude(),
                     "max_tokens": max_tokens,
-                    # anthropic>=1.0 elimino temperature de la firma de
-                    # messages.create(); la API la sigue aceptando para
-                    # Sonnet/Haiku 4.5, asi que se envia via extra_body.
-                    "extra_body": {"temperature": temperature},
                     "messages": [{"role": "user", "content": prompt}],
                     "timeout": timeout
                 }
@@ -119,7 +117,15 @@ class AIOrchestrator:
                 
                 # Llamar a Claude
                 response = self._client.messages.create(**kwargs)
-                result = response.content[0].text
+                result = texto_de_respuesta(response)
+                if not result:
+                    # Sin texto (p. ej. stop_reason "refusal"): no reintentar,
+                    # la misma consulta va a volver a fallar igual.
+                    logger.warning(
+                        f"AIOrchestrator: Claude respondió sin texto "
+                        f"(stop_reason={getattr(response, 'stop_reason', None)})"
+                    )
+                    return None
                 
                 logger.info(f"AIOrchestrator: Claude respondió ({len(result)} chars) en intento {attempt}")
                 return result

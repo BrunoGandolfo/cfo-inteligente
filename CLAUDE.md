@@ -5,7 +5,7 @@ Sistema financiero y de gestión para Conexión Consultora, estudio jurídico-co
 - Backend: Python 3.12 + FastAPI 0.115 + SQLAlchemy 2.0 (SYNC, no async) + Pydantic + Alembic
 - Frontend: React 19 + Vite 7 + TailwindCSS 3.4 + Recharts + Framer Motion (JavaScript puro, sin TypeScript)
 - Base de datos: PostgreSQL 17 (UUIDs como PK, soft delete con deleted_at)
-- IA: Anthropic API — claude-sonnet-4-5-20250929 para todo (SQL, narrativa, soporte, ALA, contratos)
+- IA: Anthropic API — claude-sonnet-5-5 para todo (SQL, narrativa, soporte, ALA, contratos); Haiku 4.5 solo frases. Modelo y parámetros en un solo lugar: `backend/app/services/claude_parametros.py`. Sonnet 5.5 rechaza `temperature`: no enviarla
 - Deploy: Railway. Proyecto `dazzling-courage` (servicios `cfo-inteligente` = backend y `Postgres`). Proyecto `sunny-serenity` (frontend). Deploy automático en push a main
 - Mail: Resend (`RESEND_API_KEY`). Resumen diario de actividad de registro a las 20:00 Uruguay
 - Tipo de cambio: DolarApi (https://uy.dolarapi.com/v1/cotizaciones/usd), no BCU directo
@@ -48,7 +48,7 @@ Toda consulta que abra un navegador (playwright) debe cerrarlo con `app.services
 ```bash
 cd ~/proyectos/cfo-inteligente/backend && source .venv/bin/activate && uvicorn app.main:app --reload --port 8002  # Backend
 cd ~/proyectos/cfo-inteligente/frontend && npm run dev          # Frontend (localhost:5174)
-cd ~/proyectos/cfo-inteligente/backend && source .venv/bin/activate && python -m pytest tests/ -q -k "not TestStreaming and not test_tasa_respuesta_exitosa" --tb=short  # Tests (881 verdes)
+cd ~/proyectos/cfo-inteligente/backend && source .venv/bin/activate && python -m pytest tests/ -q -k "not TestStreaming and not test_tasa_respuesta_exitosa" --tb=short  # Tests (891 verdes)
 cd ~/proyectos/cfo-inteligente/frontend && npm run build         # Build frontend
 ```
 
@@ -62,7 +62,7 @@ cd ~/proyectos/cfo-inteligente/frontend && npm run build         # Build fronten
 - Nunca modificar migraciones Alembic ya existentes
 - Nunca leer ni loggear .env, API keys, tokens, passwords
 - Todo cambio se prueba local primero. El arquitecto humano decide cuándo commitear y pushear
-- Suite completa verde antes de cualquier push a producción (881 al 15/10/2026)
+- Suite completa verde antes de cualquier push a producción (891 al 18/12/2026)
 
 ## Convenciones
 - Backend: snake_case funciones, UPPERCASE enums, imports absolutos (from app.core.database import get_db)
