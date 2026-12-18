@@ -70,3 +70,22 @@ async def get_current_user(
         )
     
     return usuario
+
+
+def get_current_socio(current_user: Usuario = Depends(get_current_user)) -> Usuario:
+    """
+    Como get_current_user, pero solo deja pasar a socios.
+
+    Para endpoints con datos financieros del estudio entero (totales,
+    listados completos, CFO AI, exportaciones). Que la pantalla no se muestre
+    a colaboradores no alcanza: el control tiene que estar en el servidor.
+
+    Raises:
+        HTTPException 403: Si el usuario no es socio
+    """
+    if not current_user.es_socio:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo socios pueden acceder a esta información",
+        )
+    return current_user

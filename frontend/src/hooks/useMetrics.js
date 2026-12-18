@@ -3,7 +3,8 @@ import axiosClient from '../services/api/axiosClient';
 import { formatISO } from 'date-fns';
 import { useFilters } from './useFilters';
 
-export function useMetrics() {
+/** activo=false no pide nada: /api/metricas es solo para socios (403 al resto). */
+export function useMetrics({ activo = true } = {}) {
   const { from, to, localidad, monedaVista, version } = useFilters();
   const [loading, setLoading] = useState(true);
   const [metricas, setMetricas] = useState(null);
@@ -11,6 +12,7 @@ export function useMetrics() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
+    if (!activo) { setLoading(false); return; }
     const fetchAll = async () => {
       try {
         setLoading(true);
@@ -29,7 +31,7 @@ export function useMetrics() {
       }
     };
     fetchAll();
-  }, [from, to, localidad, monedaVista, version]);
+  }, [from, to, localidad, monedaVista, version, activo]);
 
   return { loading, metricas, filtros, refreshKey };
 }

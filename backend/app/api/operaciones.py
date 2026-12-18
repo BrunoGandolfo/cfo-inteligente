@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from uuid import UUID
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import get_current_user, get_current_socio
 from app.models.operacion import Operacion, TipoOperacion
 from app.models.cliente import Cliente
 from app.models.proveedor import Proveedor
@@ -120,7 +120,7 @@ def exportar_operaciones_excel(
     fecha_desde: date = Query(...),
     fecha_hasta: date = Query(...),
     db: Session = Depends(get_db),
-    current_user: Usuario = Depends(get_current_user)
+    current_user: Usuario = Depends(get_current_socio)
 ):
     if fecha_desde > fecha_hasta:
         raise HTTPException(

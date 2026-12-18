@@ -55,11 +55,12 @@ function Dashboard({ onNavigate }) {
   const [loadingRetiro, setLoadingRetiro] = useState(false);
   const [loadingDistrib, setLoadingDistrib] = useState(false);
 
-  const { loading, metricas, refreshKey } = useMetrics();
+  // Colaboradores ven ColaboradorView: no se piden datos del estudio entero.
+  const { loading, metricas, refreshKey } = useMetrics({ activo: esSocio });
   const [recargas, setRecargas] = useState(0);
-  const { operaciones: ultimas } = useUltimasOperaciones(`${refreshKey}-${recargas}`);
-  const { operaciones: chartData } = useChartData();
-  const { operaciones: ops12m, loading: loading12m } = useEvolucion12m();
+  const { operaciones: ultimas } = useUltimasOperaciones(`${refreshKey}-${recargas}`, 8, { activo: esSocio });
+  const { operaciones: chartData } = useChartData({ activo: esSocio });
+  const { operaciones: ops12m, loading: loading12m } = useEvolucion12m({ activo: esSocio });
   const { from, to, localidad } = useFilters();
   const colores = useChartColors();
 
