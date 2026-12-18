@@ -106,7 +106,33 @@ def es_pregunta_informe(pregunta: str) -> bool:
     return True
 
 
-def extraer_periodo_informe(pregunta: str) -> Optional[dict]:
+# Expresiones de año relativas a hoy. Se resuelven ANTES de cualquier otra
+# regla: "el año pasado" contiene "el año", que solo significa "este año"
+# cuando no hay otra referencia (antes, "informe del año pasado" daba este año).
+_ANIOS_RELATIVOS = [
+    ("año antepasado", -2), ("ano antepasado", -2),
+    ("año pasado", -1), ("ano pasado", -1), ("año anterior", -1), ("ano anterior", -1),
+    ("este año", 0), ("este ano", 0), ("año actual", 0), ("ano actual", 0),
+    ("año en curso", 0), ("ano en curso", 0),
+]
+
+# Pedido explícito de comparar: con un solo año mencionado, se compara contra el anterior.
+_COMPARACION = re.compile(r"\b(comparativ\w*|compar\w*|vs\.?|versus|contra|frente a)\b")
+
+
+def _anios_mencionados(p: str, hoy: date) -> list[int]:
+    """Años de la pregunta (explícitos y relativos), sin repetir, en el orden en que aparecen."""
+    encontrados = [(m.start(), int(m.group(1))) for m in re.finditer(r"\b(20[2-3]\d)\b", p)]
+    for frase, delta in _ANIOS_RELATIVOS:
+        encontrados += [(m.start(), hoy.year + delta) for m in re.finditer(re.escape(frase), p)]
+    anios = []
+    for _, anio in sorted(encontrados):
+        if anio not in anios:
+            anios.append(anio)
+    return anios
+
+
+def extraer_periodo_informe(pregunta: str, hoy: Optional[date] = None) -> Optional[dict]:
     """
     Extrae el periodo temporal de una pregunta de informe.
 
@@ -115,11 +141,25 @@ def extraer_periodo_informe(pregunta: str) -> Optional[dict]:
     - Semestre: "informe del primer semestre 2024"
     - Trimestre: "informe del Q1 2025"
     - Comparativo: "informe comparativo 2024 vs 2025"
+    - Años relativos: "el año pasado", "este año", "año anterior", "año antepasado"
+      ("comparativo del año pasado contra este año" → comparativo)
+    - Comparativo con un solo año ("informe comparativo de este año",
+      "este año vs el anterior"): contra el año anterior
     - Sin año: retorna None
+
+    hoy: fecha de referencia para los años relativos (por defecto, hoy).
     """
     p = pregunta.lower()
+    hoy = hoy or date.today()
 
-    anios = [int(a) for a in re.findall(r'\b(20[2-3]\d)\b', p)]
+    anios = _anios_mencionados(p, hoy)
+
+    menciona_subperiodo = (
+        "trimestre" in p or "semestre" in p
+        or any(re.search(rf"\b{re.escape(mes)}\b", p) for mes in _MESES_MAP)
+    )
+    if len(anios) == 1 and not menciona_subperiodo and _COMPARACION.search(p):
+        anios = [anios[0] - 1, anios[0]]
 
     # Comparativo: 2+ años
     if len(anios) >= 2:
@@ -134,11 +174,11 @@ def extraer_periodo_informe(pregunta: str) -> Optional[dict]:
     anio = anios[0] if anios else None
     if anio is None:
         if any(kw in p for kw in ["este año", "este ano", "el año", "el ano", "del año", "del ano"]):
-            anio = date.today().year
+            anio = hoy.year
         else:
             tiene_mes = any(mes in p for mes in _MESES_MAP)
             if tiene_mes:
-                anio = date.today().year
+                anio = hoy.year
             else:
                 return None
 
