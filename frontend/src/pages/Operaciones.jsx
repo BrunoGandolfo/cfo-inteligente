@@ -73,7 +73,7 @@ function Operaciones() {
 
   const { from, to, localidad, monedaVista } = useFilters();
   const moneda = monedaVista || 'UYU';
-  const { operaciones, loading, hayMas, cargandoMas, cargarMas, recargar, anular } = useListaOperaciones({ tipo, buscar });
+  const { operaciones, loading, hayMas, cargandoMas, cargarMas, recargar, anular } = useListaOperaciones({ tipo, buscar, conPeriodo: esSocio });
   // Resumen del período: solo para socios (son totales de todo el estudio).
   const { operaciones: delPeriodo } = useChartData({ activo: esSocio });
   const resumen = useMemo(() => resumenPeriodo(esSocio ? delPeriodo : [], moneda), [delPeriodo, moneda, esSocio]);
@@ -106,7 +106,9 @@ function Operaciones() {
         <div className="flex flex-wrap items-end gap-4">
           <div className="flex-1 min-w-[240px]">
             <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Operaciones</h1>
-            <p className="mt-1 text-sm text-text-secondary"><span className="capitalize">{periodo}</span> · {lugar}</p>
+            <p className="mt-1 text-sm text-text-secondary">
+              {esSocio ? <><span className="capitalize">{periodo}</span> · {lugar}</> : 'Todas las fechas · más recientes primero'}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             {esSocio ? (

@@ -9,10 +9,11 @@ const POR_PAGINA = 25;
 
 /**
  * Lista de operaciones de la página Operaciones: respeta período y localidad
- * del filtro global, más tipo y texto de búsqueda. Pagina de a 25 ("Cargar más").
+ * del filtro global (solo si conPeriodo; los colaboradores no pueden cambiarlo),
+ * más tipo y texto de búsqueda. Pagina de a 25 ("Cargar más").
  * El filtrado lo hace el backend (GET /api/operaciones), no el navegador.
  */
-export function useListaOperaciones({ tipo, buscar }) {
+export function useListaOperaciones({ tipo, buscar, conPeriodo = true }) {
   const { from, to, localidad, version, apply } = useFilters();
   const [operaciones, setOperaciones] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,15 +31,17 @@ export function useListaOperaciones({ tipo, buscar }) {
       params: {
         limit: POR_PAGINA,
         offset,
-        fecha_desde: formatISO(from, { representation: 'date' }),
-        fecha_hasta: formatISO(to, { representation: 'date' }),
-        localidad: localidad === 'Todas' ? undefined : localidad,
+        // Sin período (colaboradores): no tienen controles de fecha ni
+        // localidad, así que ven todas, de la más reciente a la más vieja.
+        fecha_desde: conPeriodo ? formatISO(from, { representation: 'date' }) : undefined,
+        fecha_hasta: conPeriodo ? formatISO(to, { representation: 'date' }) : undefined,
+        localidad: conPeriodo && localidad !== 'Todas' ? localidad : undefined,
         tipo: tipo === 'todas' ? undefined : tipo,
         buscar: buscar?.trim() || undefined,
       },
     });
     return data || [];
-  }, [from, to, localidad, tipo, buscar]);
+  }, [from, to, localidad, tipo, buscar, conPeriodo]);
 
   // Primera página: cada vez que cambia un filtro (con una pequeña espera al tipear).
   useEffect(() => {
