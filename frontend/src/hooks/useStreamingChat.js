@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { readSSEStream } from '../utils/sseHelper';
 
@@ -86,6 +86,10 @@ export function useStreamingChat({ onRespuestaTerminada } = {}) {
       abortControllerRef.current = null;
     }
   }, [conversationId, isTyping, onRespuestaTerminada]);
+
+  // Si quien tiene el chat desaparece (al cerrar sesión se desmonta el layout),
+  // cortar la respuesta en curso en vez de dejarla corriendo sin dueño.
+  useEffect(() => () => abortControllerRef.current?.abort(), []);
 
   const cancelStream = useCallback(() => {
     abortControllerRef.current?.abort();

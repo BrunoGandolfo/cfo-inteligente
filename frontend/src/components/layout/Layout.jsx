@@ -2,6 +2,7 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { ThemeProvider } from '../../context/ThemeContext';
 import { FilterProvider } from '../../context/FilterContext';
+import { CFOChatProvider } from '../../context/CFOChatContext';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import MobileNav from './MobileNav';
@@ -12,6 +13,7 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
   return (
     <ThemeProvider>
       <FilterProvider>
+        <CFOChatProvider>
         <div className="min-h-screen bg-bg">
           <Header onMobileMenuToggle={() => setMobileNavOpen(true)} />
           <div className={`${localStorage.getItem('esSocio') === 'true' ? 'pt-16' : 'pt-20'} lg:pl-[232px] flex`}>
@@ -58,6 +60,7 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
             />
           </div>
         </div>
+        </CFOChatProvider>
       </FilterProvider>
     </ThemeProvider>
   );

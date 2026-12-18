@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp, History, Square } from 'lucide-react';
 import HistorialConversaciones from '../components/cfo/HistorialConversaciones';
 import MensajeCFO from '../components/cfo/MensajeCFO';
-import { useConversaciones } from '../hooks/useConversaciones';
-import { useStreamingChat } from '../hooks/useStreamingChat';
+import { useCFOChat } from '../hooks/useCFOChat';
 import { estadoLimite } from '../utils/conversaciones';
 import { crearTurnos } from '../utils/turnos';
 
@@ -16,9 +15,10 @@ const SUGERENCIAS = [
 
 function CFOAI() {
   const esSocio = localStorage.getItem('esSocio')?.toLowerCase() === 'true';
-  const { conversaciones, loading, recargar, abrir, eliminar } = useConversaciones();
-  const { messages, isTyping, conversationId, sendMessage, cancelStream, cargarConversacion, nuevaConversacion } =
-    useStreamingChat({ onRespuestaTerminada: recargar });
+  // Estado compartido (context/CFOChatContext): sobrevive a salir y volver a la página.
+  const { historial, chat } = useCFOChat();
+  const { conversaciones, loading, recargar, abrir, eliminar } = historial;
+  const { messages, isTyping, conversationId, sendMessage, cancelStream, cargarConversacion, nuevaConversacion } = chat;
   const [texto, setTexto] = useState('');
   const [verHistorial, setVerHistorial] = useState(false);
   const scrollRef = useRef(null);
@@ -26,6 +26,9 @@ function CFOAI() {
   // Abrir una conversación es asíncrono: si mientras carga el usuario abre otra,
   // empieza una nueva o pregunta, la carga vieja ya no debe aplicarse.
   const turnos = useRef(crearTurnos()).current;
+
+  // Al abrir la página, traer el historial al día.
+  useEffect(() => { if (esSocio) recargar(); }, [esSocio, recargar]);
 
   const limite = estadoLimite(messages);
   const actual = conversaciones.find((c) => c.id === conversationId);
