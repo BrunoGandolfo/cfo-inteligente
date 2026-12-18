@@ -20,6 +20,10 @@ export function useListaOperaciones({ tipo, buscar }) {
   const [cargandoMas, setCargandoMas] = useState(false);
   const pedido = useRef(0);
   const candado = useRef(crearCandado()).current;
+  // true mientras se pide la primera página de los filtros actuales: en ese
+  // lapso la lista en pantalla es de los filtros anteriores y su largo no
+  // sirve como offset.
+  const cargandoPrimera = useRef(true);
 
   const pedir = useCallback(async (offset) => {
     const { data } = await axiosClient.get('/api/operaciones', {
@@ -39,12 +43,14 @@ export function useListaOperaciones({ tipo, buscar }) {
   // Primera página: cada vez que cambia un filtro (con una pequeña espera al tipear).
   useEffect(() => {
     const id = ++pedido.current;
+    cargandoPrimera.current = true;
     setLoading(true);
+    setHayMas(false);
     const t = setTimeout(() => {
       pedir(0)
         .then((filas) => { if (id === pedido.current) { setOperaciones(filas); setHayMas(filas.length === POR_PAGINA); } })
         .catch(() => { if (id === pedido.current) { setOperaciones([]); setHayMas(false); toast.error('Error al cargar operaciones'); } })
-        .finally(() => { if (id === pedido.current) setLoading(false); });
+        .finally(() => { if (id === pedido.current) { cargandoPrimera.current = false; setLoading(false); } });
     }, buscar ? 300 : 0);
     return () => clearTimeout(t);
   }, [pedir, version, buscar]);
@@ -52,6 +58,7 @@ export function useListaOperaciones({ tipo, buscar }) {
   // Una sola "página siguiente" a la vez: dos clics rápidos pedirían el mismo
   // offset, duplicarían filas y la página siguiente se saltaría otras.
   const cargarMas = useCallback(() => candado.correr(async () => {
+    if (cargandoPrimera.current) return;
     const id = pedido.current;
     setCargandoMas(true);
     try {
