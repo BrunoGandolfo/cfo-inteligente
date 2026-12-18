@@ -4,11 +4,9 @@ import { ThemeProvider } from '../../context/ThemeContext';
 import { FilterProvider } from '../../context/FilterContext';
 import Header from './Header';
 import Sidebar from './Sidebar';
-import ChatPanel from '../chat/ChatPanel';
 import MobileNav from './MobileNav';
 
 export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNotarialToggle, onALAToggle, onContableToggle }) {
-  const [chatOpen, setChatOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
@@ -27,9 +25,10 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
                 currentPage === 'expedientes' ? 'Expedientes' :
                 currentPage === 'casos' ? 'Casos' :
                 currentPage === 'operaciones' ? 'Operaciones' :
+                currentPage === 'cfo' ? 'CFO AI' :
                 'Dashboard'
               }
-              onChatToggle={() => setChatOpen(!chatOpen)}
+              onChatToggle={() => onNavigate?.('cfo')}
               onOpsToggle={() => onNavigate?.('operaciones')}
               onSoporteToggle={() => onNavigate?.('soporte')}
               onDashboardToggle={() => onNavigate?.('dashboard')}
@@ -43,11 +42,10 @@ export function Layout({ children, onNavigate, currentPage, onCasosToggle, onNot
             <main className="flex-1 min-w-0 px-4 py-6 lg:px-8 lg:py-7 overflow-y-auto">
               <div className="max-w-[1240px] mx-auto w-full">{children}</div>
             </main>
-            <ChatPanel isOpen={chatOpen} onClose={() => setChatOpen(false)} />
             <MobileNav
               isOpen={mobileNavOpen}
               onClose={() => setMobileNavOpen(false)}
-              onChatToggle={() => setChatOpen(!chatOpen)}
+              onChatToggle={() => { setMobileNavOpen(false); onNavigate?.('cfo'); }}
               onOpsToggle={() => onNavigate?.('operaciones')}
               onSoporteToggle={() => { setMobileNavOpen(false); onNavigate?.('soporte'); }}
               onIndicadoresToggle={() => { setMobileNavOpen(false); onNavigate?.('indicadores'); }}

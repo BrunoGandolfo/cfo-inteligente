@@ -15,6 +15,7 @@ const Casos = lazy(() => import('./pages/Casos'));
 const ALA = lazy(() => import('./pages/ALA'));
 const Contable = lazy(() => import('./pages/Contable'));
 const Operaciones = lazy(() => import('./pages/Operaciones'));
+const CFOAI = lazy(() => import('./pages/CFOAI'));
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home');
@@ -108,6 +109,8 @@ function App() {
         return <Casos />;
       case 'operaciones':
         return <Operaciones />;
+      case 'cfo':
+        return <CFOAI />;
       case 'soporte':
         return <Soporte onNavigate={setCurrentPage} />;
       case 'indicadores':
