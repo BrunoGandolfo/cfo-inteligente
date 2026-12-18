@@ -3,6 +3,7 @@ import { formatISO } from 'date-fns';
 import toast from 'react-hot-toast';
 import axiosClient from '../services/api/axiosClient';
 import { useFilters } from './useFilters';
+import { crearCandado } from '../utils/candado';
 
 const POR_PAGINA = 25;
 
@@ -12,12 +13,13 @@ const POR_PAGINA = 25;
  * El filtrado lo hace el backend (GET /api/operaciones), no el navegador.
  */
 export function useListaOperaciones({ tipo, buscar }) {
-  const { from, to, localidad, version } = useFilters();
+  const { from, to, localidad, version, apply } = useFilters();
   const [operaciones, setOperaciones] = useState([]);
   const [loading, setLoading] = useState(true);
   const [hayMas, setHayMas] = useState(false);
-  const [recarga, setRecarga] = useState(0);
+  const [cargandoMas, setCargandoMas] = useState(false);
   const pedido = useRef(0);
+  const candado = useRef(crearCandado()).current;
 
   const pedir = useCallback(async (offset) => {
     const { data } = await axiosClient.get('/api/operaciones', {
@@ -45,10 +47,13 @@ export function useListaOperaciones({ tipo, buscar }) {
         .finally(() => { if (id === pedido.current) setLoading(false); });
     }, buscar ? 300 : 0);
     return () => clearTimeout(t);
-  }, [pedir, version, recarga, buscar]);
+  }, [pedir, version, buscar]);
 
-  const cargarMas = useCallback(async () => {
+  // Una sola "página siguiente" a la vez: dos clics rápidos pedirían el mismo
+  // offset, duplicarían filas y la página siguiente se saltaría otras.
+  const cargarMas = useCallback(() => candado.correr(async () => {
     const id = pedido.current;
+    setCargandoMas(true);
     try {
       const filas = await pedir(operaciones.length);
       if (id !== pedido.current) return;
@@ -56,10 +61,14 @@ export function useListaOperaciones({ tipo, buscar }) {
       setHayMas(filas.length === POR_PAGINA);
     } catch {
       toast.error('Error al cargar más operaciones');
+    } finally {
+      setCargandoMas(false);
     }
-  }, [pedir, operaciones.length]);
+  }), [candado, pedir, operaciones.length]);
 
-  const recargar = useCallback(() => setRecarga((r) => r + 1), []);
+  // Tras crear, editar o anular se refresca todo lo que depende del filtro
+  // global (esta lista y el resumen del período), no solo la lista.
+  const recargar = useCallback(() => apply(), [apply]);
 
   /** Anula (no borra): la operación queda registrada como anulada. */
   const anular = useCallback(async (id) => {
@@ -74,7 +83,7 @@ export function useListaOperaciones({ tipo, buscar }) {
     }
   }, [recargar]);
 
-  return { operaciones, loading, hayMas, cargarMas, recargar, anular };
+  return { operaciones, loading, hayMas, cargandoMas, cargarMas, recargar, anular };
 }
 
 export default useListaOperaciones;

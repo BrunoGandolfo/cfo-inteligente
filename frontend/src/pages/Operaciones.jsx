@@ -73,7 +73,7 @@ function Operaciones() {
 
   const { from, to, localidad, monedaVista } = useFilters();
   const moneda = monedaVista || 'UYU';
-  const { operaciones, loading, hayMas, cargarMas, recargar, anular } = useListaOperaciones({ tipo, buscar });
+  const { operaciones, loading, hayMas, cargandoMas, cargarMas, recargar, anular } = useListaOperaciones({ tipo, buscar });
   // Resumen del período: solo para socios (son totales de todo el estudio).
   const { operaciones: delPeriodo } = useChartData({ activo: esSocio });
   const resumen = useMemo(() => resumenPeriodo(esSocio ? delPeriodo : [], moneda), [delPeriodo, moneda, esSocio]);
@@ -212,7 +212,7 @@ function Operaciones() {
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-border text-[13px] text-text-secondary">
               <span>{operaciones.length} {operaciones.length === 1 ? 'operación' : 'operaciones'}{hayMas ? ' (hay más)' : ''}</span>
               {hayMas ? (
-                <button type="button" onClick={cargarMas} className="min-h-[36px] px-3 rounded-lg border border-border-strong bg-surface text-text-primary font-medium hover:bg-surface-alt">Cargar más</button>
+                <button type="button" onClick={cargarMas} disabled={cargandoMas} className="min-h-[36px] px-3 rounded-lg border border-border-strong bg-surface text-text-primary font-medium hover:bg-surface-alt disabled:opacity-60 disabled:cursor-wait">{cargandoMas ? 'Cargando…' : 'Cargar más'}</button>
               ) : null}
             </div>
           </section>
