@@ -38,12 +38,27 @@ def _validar_area_contable(email: str, area_id) -> None:
 def get_operaciones(
     db: Session = Depends(get_db),
     limit: int = Query(20, ge=1, le=100),
-    current_user: Usuario = Depends(get_current_user)
+    current_user: Usuario = Depends(get_current_user),
+    fecha_desde: date | None = Query(None),
+    fecha_hasta: date | None = Query(None),
+    localidad: str | None = Query(None),
 ):
-    """Listar operaciones con todos los campos necesarios"""
+    """
+    Listar operaciones con todos los campos necesarios.
+
+    Filtros opcionales (los mismos que /api/metricas/operaciones-grafico):
+    sin ellos, el comportamiento es el de siempre.
+    """
     query = db.query(Operacion)\
         .options(joinedload(Operacion.area))\
         .filter(Operacion.deleted_at.is_(None))
+
+    if fecha_desde:
+        query = query.filter(Operacion.fecha >= fecha_desde)
+    if fecha_hasta:
+        query = query.filter(Operacion.fecha <= fecha_hasta)
+    if localidad and localidad != 'Todas':
+        query = query.filter(Operacion.localidad == localidad.upper())
 
     # Usuarios con acceso restringido solo ven operaciones del área Contable
     if _es_usuario_solo_contable(current_user.email):

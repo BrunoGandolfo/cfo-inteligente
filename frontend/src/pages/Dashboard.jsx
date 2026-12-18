@@ -8,7 +8,7 @@ import ModalGasto from '../components/modals/ModalGasto';
 import ModalRetiro from '../components/modals/ModalRetiro';
 import ModalDistribucion from '../components/modals/ModalDistribucion';
 import { useMetrics } from '../hooks/useMetrics';
-import { useOperations } from '../hooks/useOperations';
+import { useUltimasOperaciones } from '../hooks/useUltimasOperaciones';
 import { useChartData } from '../hooks/useChartData';
 import { useEvolucion12m } from '../hooks/useEvolucion12m';
 import { useChartColors } from '../hooks/useChartColors';
@@ -56,7 +56,8 @@ function Dashboard() {
   const [loadingDistrib, setLoadingDistrib] = useState(false);
 
   const { loading, metricas, refreshKey } = useMetrics();
-  const { operacionesAll, refetch } = useOperations(refreshKey);
+  const [recargas, setRecargas] = useState(0);
+  const { operaciones: ultimas } = useUltimasOperaciones(`${refreshKey}-${recargas}`);
   const { operaciones: chartData } = useChartData();
   const { operaciones: ops12m, loading: loading12m } = useEvolucion12m();
   const { from, to, localidad } = useFilters();
@@ -146,7 +147,7 @@ function Dashboard() {
           <AreasPanel areas={areas} localidades={localidades} moneda={moneda} colores={colores} />
         </div>
 
-        <UltimasOperaciones operaciones={operacionesAll} moneda={moneda} />
+        <UltimasOperaciones operaciones={ultimas} moneda={moneda} />
       </div>
 
       {showIngreso ? (
@@ -156,7 +157,7 @@ function Dashboard() {
           onSuccess={() => { 
             setShowIngreso(false); 
             setLoadingIngreso(false); 
-            refetch();
+            setRecargas((r) => r + 1);
           }}
           setLoading={setLoadingIngreso}
         />
@@ -168,7 +169,7 @@ function Dashboard() {
           onSuccess={() => { 
             setShowGasto(false); 
             setLoadingGasto(false); 
-            refetch();
+            setRecargas((r) => r + 1);
           }}
           setLoading={setLoadingGasto}
         />
@@ -180,7 +181,7 @@ function Dashboard() {
           onSuccess={() => { 
             setShowRetiro(false); 
             setLoadingRetiro(false); 
-            refetch();
+            setRecargas((r) => r + 1);
           }}
           setLoading={setLoadingRetiro}
         />
@@ -192,7 +193,7 @@ function Dashboard() {
           onSuccess={() => { 
             setShowDistrib(false); 
             setLoadingDistrib(false); 
-            refetch();
+            setRecargas((r) => r + 1);
           }}
           setLoading={setLoadingDistrib}
         />
