@@ -14,7 +14,7 @@ import { useEvolucion12m } from '../hooks/useEvolucion12m';
 import { useChartColors } from '../hooks/useChartColors';
 import { useFilters } from '../hooks/useFilters';
 import { formatMoney } from '../utils/formatters';
-import { ultimosMeses, porMes, variacion, porArea, porLocalidad } from '../utils/agregados';
+import { ultimosMeses, porMes, variacion, porArea, porLocalidad, totalesEntre, mismoPeriodoMesAnterior } from '../utils/agregados';
 import ActiveFilters from '../components/filters/ActiveFilters';
 import KpiStrip from '../components/dashboard/KpiStrip';
 import EvolucionChart from '../components/dashboard/EvolucionChart';
@@ -68,14 +68,20 @@ function Dashboard() {
   const areas = useMemo(() => porArea(chartData, moneda), [chartData, moneda]);
   const localidades = useMemo(() => porLocalidad(chartData, moneda), [chartData, moneda]);
 
-  // Comparación con el mes anterior: solo tiene sentido si el filtro mira un único mes.
+  // Comparación justa: el MISMO tramo de días del mes anterior (15–18 dic vs. 15–18 nov),
+  // con el rango exacto del filtro. Si el filtro abarca más de un mes, no se compara.
   const unSoloMes = format(from, 'yyyy-MM') === format(to, 'yyyy-MM');
-  const actual = serie[serie.length - 1];
-  const previo = serie[serie.length - 2];
-  const rent = (m) => (m && m.ingresos > 0 ? ((m.ingresos - m.gastos) / m.ingresos) * 100 : null);
-  const varIngresos = unSoloMes && actual && previo ? variacion(actual.ingresos, previo.ingresos) : null;
-  const varGastos = unSoloMes && actual && previo ? variacion(actual.gastos, previo.gastos) : null;
-  const varRentabilidad = unSoloMes && rent(actual) !== null && rent(previo) !== null ? rent(actual) - rent(previo) : null;
+  const previo = mismoPeriodoMesAnterior(from, to);
+  const totActual = useMemo(() => totalesEntre(ops12m, from, to, moneda), [ops12m, from, to, moneda]);
+  const totPrevio = useMemo(() => (previo ? totalesEntre(ops12m, previo.desde, previo.hasta, moneda) : null), [ops12m, previo?.desde?.getTime(), previo?.hasta?.getTime(), moneda]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rent = (t) => (t && t.ingresos > 0 ? ((t.ingresos - t.gastos) / t.ingresos) * 100 : null);
+  const hayComparacion = Boolean(previo && totPrevio && !loading12m);
+  const varIngresos = hayComparacion ? variacion(totActual.ingresos, totPrevio.ingresos) : null;
+  const varGastos = hayComparacion ? variacion(totActual.gastos, totPrevio.gastos) : null;
+  const varRentabilidad = hayComparacion && rent(totActual) !== null && rent(totPrevio) !== null ? rent(totActual) - rent(totPrevio) : null;
+  const comparacion = previo
+    ? `vs. ${format(previo.desde, 'd', { locale: es })}–${format(previo.hasta, 'd MMM', { locale: es })}`
+    : null;
 
   // Si no es socio, mostrar vista simplificada de colaborador
   if (!esSocio) {
@@ -127,7 +133,7 @@ function Dashboard() {
           varIngresos={varIngresos}
           varGastos={varGastos}
           varRentabilidad={varRentabilidad}
-          mesAnterior={previo?.mes}
+          comparacion={comparacion}
           serieIngresos={serie.slice(-8).map((m) => m.ingresos)}
           serieGastos={serie.slice(-8).map((m) => m.gastos)}
           colores={colores}

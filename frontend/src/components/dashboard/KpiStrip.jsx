@@ -7,16 +7,16 @@ const formatoPct = (n, decimales = 1) => `${n >= 0 ? '▲' : '▼'} ${Math.abs(n
  * Chip de variación. `bueno` dice si subir es bueno (ingresos) o malo (gastos):
  * así un gasto que sube se ve en ámbar aunque la flecha apunte arriba.
  */
-function Variacion({ valor, sufijo, bueno = true }) {
-  if (valor === null || valor === undefined || !Number.isFinite(valor)) return <span className="text-xs text-text-muted">sin mes previo</span>;
+function Variacion({ valor, sufijo, unidad = '%', bueno = true }) {
+  if (valor === null || valor === undefined || !Number.isFinite(valor)) return <span className="text-xs text-text-muted">sin comparación</span>;
   const positivo = valor >= 0 === bueno;
   return (
     <span className={`tabular-nums text-xs font-semibold whitespace-nowrap rounded px-1.5 py-0.5 ${positivo ? 'text-success bg-success/10' : 'text-warning bg-warning/10'}`}>
-      {formatoPct(valor)}{sufijo}
+      {formatoPct(valor)}{unidad}{sufijo}
     </span>
   );
 }
-Variacion.propTypes = { valor: PropTypes.number, sufijo: PropTypes.string, bueno: PropTypes.bool };
+Variacion.propTypes = { valor: PropTypes.number, sufijo: PropTypes.string, unidad: PropTypes.string, bueno: PropTypes.bool };
 
 function Celda({ titulo, children }) {
   return (
@@ -33,8 +33,9 @@ const Cifra = ({ children }) => (
 );
 Cifra.propTypes = { children: PropTypes.node };
 
-export function KpiStrip({ ingresos, gastos, rentabilidad, areaLider, areaPorcentaje, varIngresos, varGastos, varRentabilidad, mesAnterior, serieIngresos, serieGastos, colores }) {
-  const vs = mesAnterior ? ` vs. ${mesAnterior.toLowerCase()}.` : '';
+export function KpiStrip({ ingresos, gastos, rentabilidad, areaLider, areaPorcentaje, varIngresos, varGastos, varRentabilidad, comparacion, serieIngresos, serieGastos, colores }) {
+  // "vs. 1–18 nov": el mismo tramo de días del mes anterior.
+  const vs = comparacion ? ` ${comparacion}` : '';
   return (
     <section aria-label="Indicadores del período" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-border border border-border rounded-xl overflow-hidden shadow-card">
       <Celda titulo="Ingresos">
@@ -54,7 +55,7 @@ export function KpiStrip({ ingresos, gastos, rentabilidad, areaLider, areaPorcen
       <Celda titulo="Rentabilidad">
         <Cifra>{rentabilidad}%</Cifra>
         <div className="flex items-center justify-between gap-2">
-          <Variacion valor={varRentabilidad} sufijo={varRentabilidad === null ? '' : ` pp${vs}`} />
+          <Variacion valor={varRentabilidad} unidad=" pp" sufijo={vs} />
           <span className="text-xs text-text-muted">margen operativo</span>
         </div>
       </Celda>
@@ -74,7 +75,7 @@ KpiStrip.propTypes = {
   ingresos: PropTypes.string, gastos: PropTypes.string, rentabilidad: PropTypes.string,
   areaLider: PropTypes.string, areaPorcentaje: PropTypes.number,
   varIngresos: PropTypes.number, varGastos: PropTypes.number, varRentabilidad: PropTypes.number,
-  mesAnterior: PropTypes.string, serieIngresos: PropTypes.arrayOf(PropTypes.number), serieGastos: PropTypes.arrayOf(PropTypes.number),
+  comparacion: PropTypes.string, serieIngresos: PropTypes.arrayOf(PropTypes.number), serieGastos: PropTypes.arrayOf(PropTypes.number),
   colores: PropTypes.object,
 };
 export default KpiStrip;

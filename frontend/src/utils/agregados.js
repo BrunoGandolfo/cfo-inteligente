@@ -79,3 +79,33 @@ export function iniciales(nombre) {
   if (!nombre) return '—';
   return nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
 }
+
+const isoDia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Ingresos y gastos de las operaciones con fecha entre `desde` y `hasta` (inclusive). */
+export function totalesEntre(operaciones, desde, hasta, moneda = 'UYU') {
+  const a = isoDia(desde);
+  const b = isoDia(hasta);
+  const total = { ingresos: 0, gastos: 0 };
+  (operaciones || []).forEach((op) => {
+    if (!op.fecha) return;
+    const dia = op.fecha.slice(0, 10);
+    if (dia < a || dia > b) return;
+    const tipo = tipoDe(op);
+    if (tipo === 'INGRESO') total.ingresos += montoDe(op, moneda);
+    if (tipo === 'GASTO') total.gastos += montoDe(op, moneda);
+  });
+  return total;
+}
+
+/**
+ * El mismo tramo de días, un mes antes (15–18 dic -> 15–18 nov).
+ * Si el mes anterior es más corto, el día se ajusta a su último día (31 mar -> 28/29 feb).
+ * Devuelve null si el rango no cae dentro de un único mes: ahí no hay comparación justa.
+ */
+export function mismoPeriodoMesAnterior(desde, hasta) {
+  if (desde.getFullYear() !== hasta.getFullYear() || desde.getMonth() !== hasta.getMonth()) return null;
+  const ultimoDia = new Date(desde.getFullYear(), desde.getMonth(), 0).getDate();
+  const mes = (dia) => new Date(desde.getFullYear(), desde.getMonth() - 1, Math.min(dia, ultimoDia));
+  return { desde: mes(desde.getDate()), hasta: mes(hasta.getDate()) };
+}

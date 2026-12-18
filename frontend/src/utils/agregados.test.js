@@ -53,3 +53,30 @@ test('iniciales', () => {
   assert.equal(iniciales('viviana'), 'V');
   assert.equal(iniciales(null), '—');
 });
+
+import { totalesEntre, mismoPeriodoMesAnterior } from './agregados.js';
+
+test('totalesEntre respeta exactamente el rango, inclusive', () => {
+  const r = totalesEntre(ops, new Date(2026, 11, 6), new Date(2026, 11, 31));
+  assert.deepEqual(r, { ingresos: 0, gastos: 400 });
+  assert.deepEqual(totalesEntre(ops, new Date(2026, 11, 5), new Date(2026, 11, 5)), { ingresos: 1000, gastos: 0 });
+});
+
+test('mismoPeriodoMesAnterior: mismo tramo de días, un mes antes', () => {
+  const r = mismoPeriodoMesAnterior(new Date(2026, 11, 15), new Date(2026, 11, 18));
+  assert.deepEqual([r.desde, r.hasta].map((d) => d.toDateString()), [new Date(2026, 10, 15).toDateString(), new Date(2026, 10, 18).toDateString()]);
+});
+
+test('mismoPeriodoMesAnterior: enero compara con diciembre del año anterior', () => {
+  const r = mismoPeriodoMesAnterior(new Date(2027, 0, 1), new Date(2027, 0, 10));
+  assert.equal(r.desde.toDateString(), new Date(2026, 11, 1).toDateString());
+});
+
+test('mismoPeriodoMesAnterior: 31 de marzo se ajusta al último día de febrero', () => {
+  const r = mismoPeriodoMesAnterior(new Date(2027, 2, 1), new Date(2027, 2, 31));
+  assert.equal(r.hasta.toDateString(), new Date(2027, 1, 28).toDateString());
+});
+
+test('mismoPeriodoMesAnterior: rango de dos meses no se compara', () => {
+  assert.equal(mismoPeriodoMesAnterior(new Date(2026, 10, 20), new Date(2026, 11, 5)), null);
+});
