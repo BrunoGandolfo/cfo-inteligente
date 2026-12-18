@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from 'react';
 import { ArrowUpCircle, ArrowDownCircle, CalendarCheck } from 'lucide-react';
+import { claveTipo } from '../utils/operaciones';
 import axiosClient from '../services/api/axiosClient';
 import ModalIngreso from '../components/modals/ModalIngreso';
 import ModalGasto from '../components/modals/ModalGasto';
@@ -42,10 +43,9 @@ function ColaboradorView() {
     try {
       setLoading(true);
       const { data } = await axiosClient.get('/api/operaciones', { params: { limit: 100 } });
-      // Filtrar solo ingresos y gastos (no retiros ni distribuciones)
-      const filtradas = (data || []).filter(op => 
-        op.tipo_operacion === 'INGRESO' || op.tipo_operacion === 'GASTO'
-      );
+      // Solo ingresos y gastos (el backend ya no le manda otra cosa a un
+      // colaborador). claveTipo normaliza: la API devuelve 'ingreso' en minúscula.
+      const filtradas = (data || []).filter(op => ['INGRESO', 'GASTO'].includes(claveTipo(op)));
       setOperaciones(filtradas);
     } catch (error) {
       console.error('Error fetching operaciones:', error);

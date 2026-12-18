@@ -28,6 +28,17 @@ def _es_usuario_solo_contable(email: str) -> bool:
     return email.lower() in [e.lower() for e in EMAILS_OPERACIONES_CONTABLE]
 
 
+# Lo que ve y toca un colaborador (no socio): ingresos y gastos. Retiros y
+# distribuciones son movimientos de los socios: solo ellos los ven o modifican.
+TIPOS_COLABORADOR = (TipoOperacion.INGRESO, TipoOperacion.GASTO)
+
+
+def _validar_tipo_para_usuario(usuario: Usuario, operacion: Operacion) -> None:
+    """403 si un colaborador intenta tocar un retiro o una distribución."""
+    if not usuario.es_socio and operacion.tipo_operacion not in TIPOS_COLABORADOR:
+        raise HTTPException(status_code=403, detail="Solo socios pueden ver o modificar retiros y distribuciones")
+
+
 def _validar_area_contable(email: str, area_id) -> None:
     """Valida que el usuario restringido solo opere en área Contable."""
     if _es_usuario_solo_contable(email) and str(area_id) != AREA_CONTABLE_ID:
@@ -74,6 +85,10 @@ def get_operaciones(
             Operacion.proveedor.ilike(patron, escape="\\"),
             Operacion.descripcion.ilike(patron, escape="\\"),
         ))
+
+    # Colaboradores: solo ingresos y gastos (nunca retiros ni distribuciones)
+    if not current_user.es_socio:
+        query = query.filter(Operacion.tipo_operacion.in_(TIPOS_COLABORADOR))
 
     # Usuarios con acceso restringido solo ven operaciones del área Contable
     if _es_usuario_solo_contable(current_user.email):
@@ -161,6 +176,8 @@ def anular_operacion(
     
     if not operacion:
         raise HTTPException(status_code=404, detail="Operación no encontrada")
+
+    _validar_tipo_para_usuario(current_user, operacion)
 
     # Usuarios restringidos solo pueden anular operaciones de su área
     if _es_usuario_solo_contable(current_user.email) and str(operacion.area_id) != AREA_CONTABLE_ID:
@@ -330,6 +347,7 @@ def actualizar_operacion(
     payload = data.model_dump(exclude_unset=True)
     # 1. Obtener operación (valida UUID y existencia)
     operacion = _obtener_operacion_o_404(db, operacion_id)
+    _validar_tipo_para_usuario(current_user, operacion)
 
     # Usuarios restringidos solo pueden editar operaciones de su área
     if _es_usuario_solo_contable(current_user.email):
