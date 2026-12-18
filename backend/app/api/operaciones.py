@@ -82,6 +82,10 @@ def get_operaciones(
             "tipo_cambio": float(op.tipo_cambio) if op.tipo_cambio else 0,
             "monto_uyu": float(op.monto_uyu) if op.monto_uyu else 0,
             "monto_usd": float(op.monto_usd) if op.monto_usd else 0,
+            # Únicos totales válidos multi-moneda: en retiros y distribuciones
+            # monto_uyu y monto_usd son partes distintas del pago, no equivalentes.
+            "total_pesificado": float(op.total_pesificado) if op.total_pesificado else 0,
+            "total_dolarizado": float(op.total_dolarizado) if op.total_dolarizado else 0,
             "area": {
                 "id": str(op.area.id),
                 "nombre": op.area.nombre

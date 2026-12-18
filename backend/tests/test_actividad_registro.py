@@ -232,3 +232,22 @@ class TestListadoFiltrado:
         ids = {f["id"] for f in get_operaciones(db=db_session, limit=100, current_user=usuario_test,
                                                 fecha_desde=None, fecha_hasta=None, localidad="Todas")}
         assert {str(a.id), str(b.id)} <= ids
+
+
+class TestListadoTotales:
+    """El listado expone los totales convertidos (únicos válidos multi-moneda)."""
+
+    def test_distribucion_solo_en_dolares_tiene_total_en_pesos(self, db_session, usuario_test):
+        from app.api.operaciones import get_operaciones
+        data = DistribucionCreate(
+            fecha=date(2026, 3, 31), tipo_cambio=Decimal("40.00"), localidad="Montevideo",
+            descripcion="Distribución en dólares", agustina_usd=Decimal("100"),
+        )
+        op = crear_distribucion(db_session, data, usuario_test.id)
+        db_session.flush()
+        fila = next(f for f in get_operaciones(db=db_session, limit=100, current_user=usuario_test,
+                                               fecha_desde=None, fecha_hasta=None, localidad=None)
+                    if f["id"] == str(op.id))
+        assert fila["monto_uyu"] == 0
+        assert fila["total_dolarizado"] == 100.0
+        assert fila["total_pesificado"] == 4000.0

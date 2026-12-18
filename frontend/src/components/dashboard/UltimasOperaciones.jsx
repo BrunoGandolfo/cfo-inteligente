@@ -43,7 +43,9 @@ export function UltimasOperaciones({ operaciones, moneda, onVerTodas }) {
               {filas.map((op) => {
                 const clave = (op.tipo_operacion || '').toUpperCase();
                 const tipo = TIPOS[clave] || { texto: op.tipo_operacion, clase: 'text-text-secondary bg-surface-alt', signo: '' };
-                const monto = moneda === 'USD' ? op.monto_usd : op.monto_uyu;
+                // total_pesificado / total_dolarizado: únicos totales válidos multi-moneda.
+                // En retiros y distribuciones, monto_uyu y monto_usd son partes distintas del pago.
+                const monto = moneda === 'USD' ? op.total_dolarizado : op.total_pesificado;
                 return (
                   <tr key={op.id} className="[&>td]:border-t [&>td]:border-border">
                     <td className="tabular-nums py-3 pl-5 pr-3 text-text-secondary">{op.fecha ? formatDateShort(op.fecha) : '—'}</td>
